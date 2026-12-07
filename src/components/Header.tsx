@@ -1,3 +1,4 @@
+import { CONVERTERS, useConverted } from '../hooks'
 import { copyText, downloadText } from '../lib/files'
 import { useStore } from '../store'
 
@@ -6,18 +7,25 @@ export function Header() {
   const theme = useStore((s) => s.theme)
   const setTheme = useStore((s) => s.setTheme)
   const showToast = useStore((s) => s.showToast)
+  const view = useStore((s) => s.view)
+  const format = useStore((s) => s.convertFormat)
+  const converted = useConverted()
+
+  const isConvert = view === 'convert'
+  const output = isConvert ? converted : text.trim() ? text : null
 
   const copy = () => {
-    if (!text) return showToast('Nothing to copy')
-    copyText(text).then(
+    if (output === null) return showToast('Nothing to copy')
+    copyText(output).then(
       () => showToast('Copied'),
       () => showToast('Copy blocked by browser'),
     )
   }
 
   const exportFile = () => {
-    if (!text.trim()) return showToast('Nothing to export')
-    downloadText(text, 'data.json')
+    if (output === null) return showToast('Nothing to export')
+    if (isConvert) downloadText(output, `data.${CONVERTERS[format].ext}`, CONVERTERS[format].mime)
+    else downloadText(output, 'data.json')
   }
 
   return (

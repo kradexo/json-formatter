@@ -1,17 +1,14 @@
 import { useEffect } from 'react'
+import { ConvertView } from './components/ConvertView'
+import { DiffView } from './components/DiffView'
 import { Editor } from './components/Editor'
+import { TreeView } from './components/TreeView'
 import { Header } from './components/Header'
 import { SidePanel } from './components/SidePanel'
 import { StatusBar } from './components/StatusBar'
 import { Tabs } from './components/Tabs'
 import { Toast } from './components/Toast'
 import { useStore } from './store'
-
-const LATER: Record<string, string> = {
-  tree: 'Tree view is coming next.',
-  diff: 'Diff is coming next.',
-  convert: 'Convert (YAML, CSV, XML) is coming next.',
-}
 
 export default function App() {
   const view = useStore((s) => s.view)
@@ -33,7 +30,12 @@ export default function App() {
       <div className="workspace">
         <div className="main">
           <Tabs />
-          <div className="view">{view === 'raw' ? <Editor /> : <div className="empty">{LATER[view]}</div>}</div>
+          <div className="view">
+            {view === 'raw' && <Editor />}
+            {view === 'tree' && <TreeView />}
+            {view === 'diff' && <DiffView />}
+            {view === 'convert' && <ConvertView />}
+          </div>
         </div>
         <SidePanel />
       </div>

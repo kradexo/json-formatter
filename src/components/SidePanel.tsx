@@ -1,4 +1,8 @@
+import { CONVERTERS, useConverted, useDiff } from '../hooks'
+import { copyText, downloadText } from '../lib/files'
 import { beautify, minify, type Indent } from '../lib/format'
+import { repair, stringify } from '../lib/repair'
+import type { ConvertFormat } from '../store'
 import { computeStats, formatBytes, byteSize } from '../lib/stats'
 import { useStore } from '../store'
 
@@ -59,6 +63,23 @@ export function SidePanel() {
     if (!opts?.quiet) st.showToast(action === 'beautify' ? 'Beautified' : 'Minified')
   }
 
+  const repairText = () => {
+    const st = useStore.getState()
+    if (st.parsed.kind === 'empty') return st.showToast('Nothing to repair')
+    if (st.parsed.kind === 'ok') return st.showToast('Already valid JSON')
+    const r = repair(st.text)
+    if (!r.ok) return st.showToast('Could not repair this input')
+    st.setText(beautify(r.value, st.indent, st.sortKeys))
+    st.showToast('Repaired')
+  }
+
+  const stringifyText = () => {
+    const st = useStore.getState()
+    if (st.parsed.kind !== 'ok') return st.showToast(st.parsed.kind === 'empty' ? 'Nothing to stringify' : 'Invalid JSON — try Repair')
+    st.setText(stringify(st.parsed.value))
+    st.showToast('Stringified')
+  }
+
   const pickIndent = (value: Indent) => {
     useStore.getState().setIndent(value)
     run('beautify', { indent: value, quiet: true })
@@ -72,10 +93,12 @@ export function SidePanel() {
 
   return (
     <aside className="side">
-      <div className="section">
-        <h3>Document</h3>
-        <DocumentStats />
-      </div>
+      {view !== 'diff' && (
+        <div className="section">
+          <h3>Document</h3>
+          <DocumentStats />
+        </div>
+      )}
       {view === 'raw' && (
         <div className="section">
           <h3>Formatting</h3>
@@ -98,9 +121,108 @@ export function SidePanel() {
             <button className="btn" onClick={() => run('minify')}>
               ⇲ Minify
             </button>
+            <button className="btn" onClick={repairText}>
+              ✚ Repair
+            </button>
+            <button className="btn" onClick={stringifyText}>
+              " " Stringify
+            </button>
           </div>
         </div>
       )}
+      {view === 'convert' && <ConvertPanel />}
+      {view === 'diff' && <DiffPanel />}
     </aside>
+  )
+}
+
+function ConvertPanel() {
+  const format = useStore((s) => s.convertFormat)
+  const setFormat = useStore((s) => s.setConvertFormat)
+  const showToast = useStore((s) => s.showToast)
+  const output = useConverted()
+  const conv = CONVERTERS[format]
+
+  return (
+    <div className="section">
+      <h3>Convert to</h3>
+      <div className="seg">
+        {(Object.keys(CONVERTERS) as ConvertFormat[]).map((f) => (
+          <button key={f} aria-pressed={format === f} onClick={() => setFormat(f)}>
+            {CONVERTERS[f].label}
+          </button>
+        ))}
+      </div>
+      <div className="grid2">
+        <button
+          className="btn primary"
+          onClick={() =>
+            output === null
+              ? showToast('Nothing to copy')
+              : copyText(output).then(() => showToast('Copied'), () => showToast('Copy blocked by browser'))
+          }
+        >
+          ⧉ Copy
+        </button>
+        <button
+          className="btn"
+          onClick={() => (output === null ? showToast('Nothing to download') : downloadText(output, `data.${conv.ext}`, conv.mime))}
+        >
+          ⤓ Download
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function DiffPanel() {
+  const changes = useDiff()
+  const setDiff = useStore((s) => s.setDiff)
+  const showToast = useStore((s) => s.showToast)
+  const count = (k: string) => changes?.filter((c) => c.kind === k).length ?? 0
+
+  const useEditor = () => {
+    const { text } = useStore.getState()
+    if (!text.trim()) return showToast('The Raw tab is empty')
+    setDiff('left', text)
+    showToast('Raw tab JSON copied to Original')
+  }
+
+  const swap = () => {
+    const { diffLeft, diffRight } = useStore.getState()
+    setDiff('left', diffRight)
+    setDiff('right', diffLeft)
+  }
+
+  return (
+    <div className="section">
+      <h3>Compare</h3>
+      {changes === null ? (
+        <div className="stat">Waiting for valid JSON on both sides.</div>
+      ) : (
+        <>
+          <div className="stat">
+            <span>Added</span>
+            <b style={{ color: 'var(--ok)' }}>{count('added')}</b>
+          </div>
+          <div className="stat">
+            <span>Removed</span>
+            <b style={{ color: 'var(--err)' }}>{count('removed')}</b>
+          </div>
+          <div className="stat">
+            <span>Changed</span>
+            <b>{count('changed')}</b>
+          </div>
+        </>
+      )}
+      <div className="grid2">
+        <button className="btn" onClick={useEditor}>
+          Use Raw JSON
+        </button>
+        <button className="btn" onClick={swap}>
+          ⇄ Swap
+        </button>
+      </div>
+    </div>
   )
 }

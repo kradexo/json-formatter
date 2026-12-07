@@ -60,8 +60,3 @@ test('theme toggle switches and persists', async ({ page }) => {
   await page.reload()
   await expect(html).toHaveAttribute('data-theme', after!)
 })
-
-test('other tabs show placeholders', async ({ page }) => {
-  await page.getByRole('tab', { name: 'Tree' }).click()
-  await expect(page.getByText('Tree view is coming next.')).toBeVisible()
-})

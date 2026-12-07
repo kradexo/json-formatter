@@ -4,6 +4,7 @@ import { parseJson, type ParseResult } from './lib/validate'
 
 export type View = 'raw' | 'tree' | 'diff' | 'convert'
 export type Theme = 'light' | 'dark'
+export type ConvertFormat = 'yaml' | 'csv' | 'xml'
 
 type State = {
   text: string
@@ -13,7 +14,12 @@ type State = {
   sortKeys: boolean
   theme: Theme
   toast: { message: string; id: number } | null
+  diffLeft: string
+  diffRight: string
+  convertFormat: ConvertFormat
   setText: (text: string) => void
+  setDiff: (side: 'left' | 'right', text: string) => void
+  setConvertFormat: (format: ConvertFormat) => void
   setView: (view: View) => void
   setIndent: (indent: Indent) => void
   setSortKeys: (sortKeys: boolean) => void
@@ -39,7 +45,12 @@ export const useStore = create<State>((set) => ({
   sortKeys: false,
   theme: initialTheme(),
   toast: null,
+  diffLeft: '',
+  diffRight: '',
+  convertFormat: 'yaml',
   setText: (text) => set({ text, parsed: parseJson(text) }),
+  setDiff: (side, text) => set(side === 'left' ? { diffLeft: text } : { diffRight: text }),
+  setConvertFormat: (convertFormat) => set({ convertFormat }),
   setView: (view) => set({ view }),
   setIndent: (indent) => set({ indent }),
   setSortKeys: (sortKeys) => set({ sortKeys }),
