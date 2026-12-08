@@ -21,6 +21,10 @@ export function openFind(view: EditorView, mode: 'find' | 'replace' = 'find') {
   return true
 }
 
+export function focusEditor() {
+  current?.focus()
+}
+
 /** Opens Find in the Raw editor, or asks the editor to open it as soon as it is on screen. */
 export function requestFind(mode: 'find' | 'replace' = 'find') {
   if (current) openFind(current, mode)

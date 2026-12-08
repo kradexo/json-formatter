@@ -2,8 +2,9 @@ import { json } from '@codemirror/lang-json'
 import { linter, lintGutter, type Diagnostic } from '@codemirror/lint'
 import { search } from '@codemirror/search'
 import { keymap } from '@codemirror/view'
-import CodeMirror, { EditorView, Prec } from '@uiw/react-codemirror'
-import { useEffect, useMemo, useState } from 'react'
+import CodeMirror, { EditorState, EditorView, Prec } from '@uiw/react-codemirror'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { EmptyState } from './EmptyState'
 import { openFind, setEditor } from '../lib/editorRef'
 import { useStore } from '../store'
 import { readFileInto } from '../actions'
@@ -50,14 +51,22 @@ const undoKeys = Prec.highest(
   ]),
 )
 
+// CodeMirror would insert a dropped file's text at the drop point; a dropped file replaces the document instead
+const fileDropsReplace = EditorView.domEventHandlers({
+  drop: (e) => !!e.dataTransfer?.types.includes('Files'),
+})
+
 export function Editor() {
   const text = useStore((s) => s.text)
   const theme = useStore((s) => s.theme)
   const edit = useStore((s) => s.edit)
   const commit = useStore((s) => s.commit)
   const [dragging, setDragging] = useState(false)
+  // dragenter/leave fire for every child element, so count them to know when the pointer really left
+  const depth = useRef(0)
+  const hasFiles = (e: React.DragEvent) => e.dataTransfer.types.includes('Files')
   const extensions = useMemo(
-    () => [json(), jsonLinter, lintGutter(), baseTheme, EditorView.lineWrapping, jsonHighlight, search({ top: true }), undoKeys],
+    () => [json(), jsonLinter, lintGutter(), baseTheme, EditorView.lineWrapping, jsonHighlight, search({ top: true }), undoKeys, fileDropsReplace, EditorState.tabSize.of(5)],
     [],
   )
   useEffect(() => () => setEditor(null), [])
@@ -66,13 +75,24 @@ export function Editor() {
     <div
       className="editor"
       data-testid="editor"
-      onDragOver={(e) => {
+      onDragEnter={(e) => {
+        if (!hasFiles(e)) return
         e.preventDefault()
+        depth.current++
         setDragging(true)
       }}
-      onDragLeave={() => setDragging(false)}
+      onDragOver={(e) => {
+        if (hasFiles(e)) e.preventDefault()
+      }}
+      onDragLeave={(e) => {
+        if (!hasFiles(e)) return
+        depth.current = Math.max(0, depth.current - 1)
+        if (depth.current === 0) setDragging(false)
+      }}
       onDrop={(e) => {
+        if (!hasFiles(e)) return
         e.preventDefault()
+        depth.current = 0
         setDragging(false)
         readFileInto(e.dataTransfer.files[0])
       }}
@@ -88,11 +108,15 @@ export function Editor() {
         onCreateEditor={setEditor}
         theme={theme === 'dark' ? navyTheme : 'light'}
         extensions={extensions}
-        placeholder="Paste JSON here, drop a .json file, or press ⌘O"
         basicSetup={{ foldGutter: true, highlightActiveLine: false, autocompletion: false, history: false, historyKeymap: false }}
         height="100%"
       />
-      {dragging && <div className="drop-hint">Drop your .json file</div>}
+      {!text && !dragging && <EmptyState />}
+      {dragging && (
+        <div className="drop-hint" data-testid="drop-hint">
+          Release to open your file
+        </div>
+      )}
     </div>
   )
 }

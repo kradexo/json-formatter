@@ -1,6 +1,6 @@
 import { CONVERTERS, useConverted, useDiff } from '../hooks'
 import { copyText, downloadText } from '../lib/files'
-import { beautify, minify, type Indent } from '../lib/format'
+import { beautify, minify, restoreOrder, type Indent } from '../lib/format'
 import { stringify } from '../lib/stringify'
 import type { ConvertFormat } from '../store'
 import { computeStats, formatBytes, byteSize } from '../lib/stats'
@@ -65,6 +65,9 @@ function DocumentStats() {
   ))
 }
 
+// The document as it was before "Sort keys" was switched on.
+let beforeSort: { original: string; sorted: string; reference: unknown } | null = null
+
 export function SidePanel() {
   const indent = useStore((s) => s.indent)
   const sortKeys = useStore((s) => s.sortKeys)
@@ -112,9 +115,21 @@ export function SidePanel() {
   }
 
   const toggleSort = () => {
+    const st = useStore.getState()
     const next = !sortKeys
-    useStore.getState().setSortKeys(next)
-    run('beautify', { sortKeys: next, quiet: true })
+    st.setSortKeys(next)
+    if (next) {
+      // Remember the order before sorting, so switching off can bring it back.
+      const original = st.text
+      const reference = st.parsed.kind === 'ok' ? st.parsed.value : undefined
+      run('beautify', { sortKeys: true, quiet: true })
+      beforeSort = reference === undefined ? null : { original, sorted: useStore.getState().text, reference }
+      return
+    }
+    const saved = beforeSort
+    beforeSort = null
+    if (saved && st.text === saved.sorted) return st.commit(saved.original)
+    if (saved && st.parsed.kind === 'ok') return st.commit(beautify(restoreOrder(st.parsed.value, saved.reference), st.indent))
   }
 
   return (
