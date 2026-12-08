@@ -28,6 +28,9 @@ function DocumentStats() {
           <span>Size</span>
           <b>{formatBytes(byteSize(text))}</b>
         </div>
+        <p className="side-note side-hint">
+          Line {parsed.line}: {parsed.message}.{parsed.hint ? ` ${parsed.hint}` : ''} Repair can fix most of these.
+        </p>
       </>
     )
 

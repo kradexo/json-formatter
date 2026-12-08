@@ -101,6 +101,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--accent-text); font: inherit; text-decoration: underline; }
 .side-note { margin: 0; font-size: 13px; color: var(--muted); }
+.side-hint { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--del); color: var(--text); }
 
 /* Table */
 .table-scroll { flex: 1; min-height: 0; overflow: auto; }

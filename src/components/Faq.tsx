@@ -21,7 +21,11 @@ const FAQ: [string, string][] = [
   ],
   [
     'Which formats can I convert JSON to?',
-    'YAML, CSV, XML and TypeScript interfaces. CSV uses the first array of objects and flattens nested keys. TypeScript marks keys that are missing from some array items as optional.',
+    'YAML, CSV, XML, TypeScript interfaces and JSON Schema. CSV uses the first array of objects and flattens nested keys. TypeScript and JSON Schema mark keys that are missing from some array items as optional.',
+  ],
+  [
+    'What else can it do?',
+    'Table shows an array as sortable rows. Graph draws objects as connected boxes and saves a PNG. Query runs JSONPath such as $.trips[?(@.fare > 200)]. Schema checks your JSON against a JSON Schema. JWT decodes a token and shows when it expires. Import can also load JSON from a URL, and big numbers like 12345678901234567890 keep every digit.',
   ],
 ]
 
@@ -36,7 +40,7 @@ export function Faq() {
         </details>
       ))}
       <p className="faq-foot">
-        Keyboard: Ctrl/⌘ + O imports a file. Made by Kradexo.
+        Keyboard: Ctrl/⌘ + O imports a file, Ctrl/⌘ + Z undoes the last action. Made by Kradexo.
       </p>
     </section>
   )
