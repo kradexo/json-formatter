@@ -1,3 +1,6 @@
+import { useTool } from '../hooks'
+import { TOOLS, toolPath } from '../lib/tools'
+
 const FAQ: [string, string][] = [
   [
     'Is my JSON safe here?',
@@ -30,8 +33,11 @@ const FAQ: [string, string][] = [
 ]
 
 export function Faq() {
+  const tool = useTool()
   return (
     <section className="faq" aria-labelledby="faq-title">
+      <h2>{tool.name}</h2>
+      <p className="faq-intro">{tool.intro}</p>
       <h2 id="faq-title">JSON Formatter: questions and answers</h2>
       {FAQ.map(([q, a]) => (
         <details key={q}>
@@ -39,6 +45,14 @@ export function Faq() {
           <p>{a}</p>
         </details>
       ))}
+      <h2 id="all-tools">All JSON tools</h2>
+      <nav className="tool-links" aria-labelledby="all-tools">
+        {TOOLS.map((t) => (
+          <a key={t.slug} href={toolPath(t)} aria-current={t === tool ? 'page' : undefined}>
+            {t.name}
+          </a>
+        ))}
+      </nav>
       <p className="faq-foot">
         Keyboard: Ctrl/⌘ + O imports a file, Ctrl/⌘ + Z undoes the last action. Made by Kradexo.
       </p>

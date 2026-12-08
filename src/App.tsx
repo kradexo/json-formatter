@@ -1,8 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { ConvertView } from './components/ConvertView'
-import { DiffView } from './components/DiffView'
 import { Editor } from './components/Editor'
-import { TableView } from './components/TableView'
 import { TreeView } from './components/TreeView'
 import { Faq } from './components/Faq'
 import { Header } from './components/Header'
@@ -10,13 +7,19 @@ import { SidePanel } from './components/SidePanel'
 import { StatusBar } from './components/StatusBar'
 import { Tabs } from './components/Tabs'
 import { Toast } from './components/Toast'
+import { useTool } from './hooks'
+import { toolPath } from './lib/tools'
 import { useStore } from './store'
 
 // Heavier views load on first use, so the formatter itself opens fast
+const TableView = lazy(() => import('./components/TableView').then((m) => ({ default: m.TableView })))
+const DiffView = lazy(() => import('./components/DiffView').then((m) => ({ default: m.DiffView })))
+const ConvertView = lazy(() => import('./components/ConvertView').then((m) => ({ default: m.ConvertView })))
 const GraphView = lazy(() => import('./components/GraphView'))
 const QueryView = lazy(() => import('./components/QueryView'))
 const SchemaView = lazy(() => import('./components/SchemaView'))
 const JwtView = lazy(() => import('./components/JwtView'))
+const GenerateView = lazy(() => import('./components/GenerateView'))
 
 export default function App() {
   const view = useStore((s) => s.view)
@@ -25,6 +28,15 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
+
+  // Keep the address, title and description in step with the open tab, so a copied link opens the same tool
+  const tool = useTool()
+  useEffect(() => {
+    const path = toolPath(tool)
+    if (location.pathname !== path) history.replaceState(null, '', path + location.search + location.hash)
+    document.title = tool.title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', tool.description)
+  }, [tool])
 
   return (
     <>
@@ -36,14 +48,15 @@ export default function App() {
           <div className="view">
             {view === 'raw' && <Editor />}
             {view === 'tree' && <TreeView />}
-            {view === 'table' && <TableView />}
-            {view === 'diff' && <DiffView />}
-            {view === 'convert' && <ConvertView />}
             <Suspense fallback={<div className="empty">Loading…</div>}>
+              {view === 'table' && <TableView />}
+              {view === 'diff' && <DiffView />}
+              {view === 'convert' && <ConvertView />}
               {view === 'graph' && <GraphView />}
               {view === 'query' && <QueryView />}
               {view === 'schema' && <SchemaView />}
               {view === 'jwt' && <JwtView />}
+              {view === 'generate' && <GenerateView />}
             </Suspense>
           </div>
         </div>

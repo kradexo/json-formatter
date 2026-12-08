@@ -1,5 +1,7 @@
 import { jsonrepair } from 'jsonrepair'
-import { parseExact, toJson } from './json'
+import { parseExact } from './json'
+
+export { stringify, unstringify } from './stringify'
 
 export type RepairResult = { ok: true; text: string; value: unknown } | { ok: false; message: string }
 
@@ -12,12 +14,3 @@ export function repair(text: string): RepairResult {
   }
 }
 
-export function stringify(value: unknown): string {
-  return JSON.stringify(toJson(value))
-}
-
-export function unstringify(text: string): unknown {
-  const inner = JSON.parse(text)
-  if (typeof inner !== 'string') throw new Error('Not a JSON string')
-  return JSON.parse(inner)
-}

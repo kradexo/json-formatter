@@ -1,7 +1,7 @@
 import { CONVERTERS, useConverted, useDiff } from '../hooks'
 import { copyText, downloadText } from '../lib/files'
 import { beautify, minify, type Indent } from '../lib/format'
-import { repair, stringify } from '../lib/repair'
+import { stringify } from '../lib/stringify'
 import type { ConvertFormat } from '../store'
 import { computeStats, formatBytes, byteSize } from '../lib/stats'
 import { useStore } from '../store'
@@ -66,10 +66,11 @@ export function SidePanel() {
     if (!opts?.quiet) st.showToast(action === 'beautify' ? 'Beautified' : 'Minified')
   }
 
-  const repairText = () => {
+  const repairText = async () => {
     const st = useStore.getState()
     if (st.parsed.kind === 'empty') return st.showToast('Nothing to repair')
     if (st.parsed.kind === 'ok') return st.showToast('Already valid JSON')
+    const { repair } = await import('../lib/repair')
     const r = repair(st.text)
     if (!r.ok) return st.showToast('Could not repair this input')
     st.commit(beautify(r.value, st.indent, st.sortKeys))
@@ -96,7 +97,7 @@ export function SidePanel() {
 
   return (
     <aside className="side">
-      {view !== 'diff' && view !== 'jwt' && (
+      {view !== 'diff' && view !== 'jwt' && view !== 'generate' && (
         <div className="section">
           <h3>Document</h3>
           <DocumentStats />
@@ -135,6 +136,17 @@ export function SidePanel() {
       )}
       {view === 'convert' && <ConvertPanel />}
       {view === 'diff' && <DiffPanel />}
+      {view === 'generate' && (
+        <div className="section">
+          <h3>Dummy data</h3>
+          <p className="side-note">
+            <b>Like my JSON</b> copies the shape of the record in the Raw tab and fills it with new values: names stay names, emails stay emails, ids keep counting.
+          </p>
+          <p className="side-note" style={{ marginTop: 8 }}>
+            <b>From a template</b> lets you name each field&apos;s kind, for example <code>"name": "name"</code> or <code>"age": "integer:18-60"</code>.
+          </p>
+        </div>
+      )}
       {view === 'jwt' && (
         <div className="section">
           <h3>JWT decoder</h3>

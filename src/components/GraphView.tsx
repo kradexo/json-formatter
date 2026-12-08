@@ -67,7 +67,7 @@ function downloadPng(svg: SVGSVGElement, width: number, height: number) {
 export default function GraphView() {
   const parsed = useStore((s) => s.parsed)
   const [collapsed, setCollapsed] = useState(() => new Set<string>())
-  const [zoom, setZoom] = useState(1)
+  const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 600 ? 0.6 : 1))
   const svgRef = useRef<SVGSVGElement>(null)
   const value = parsed.kind === 'ok' ? parsed.value : undefined
   const graph = useMemo(() => (value === undefined ? null : buildGraph(value, collapsed)), [value, collapsed])
@@ -104,7 +104,7 @@ export default function GraphView() {
         <button className="btn" onClick={() => svgRef.current && downloadPng(svgRef.current, graph.width, graph.height)}>
           ⤓ PNG
         </button>
-        <span className="t-meta">
+        <span className={graph.truncated ? 't-meta' : 't-meta graph-hint'}>
           {graph.truncated
             ? `Showing ${graph.nodes.length} of ${graph.total} boxes. Click boxes to close them, or use Tree for the rest.`
             : `${graph.nodes.length} boxes · click a box to open or close it`}

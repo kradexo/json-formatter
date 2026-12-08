@@ -1,18 +1,22 @@
+import { useTool } from '../hooks'
 import { useStore } from '../store'
 
 export function Header() {
   const theme = useStore((s) => s.theme)
   const setTheme = useStore((s) => s.setTheme)
+  const tool = useTool()
 
   return (
     <header className="header">
       <div className="logo">
-        <div className="logo-mark">{'{ }'}</div>
+        <a className="logo-mark" href="/" aria-label="JSON Formatter home">
+          {'{ }'}
+        </a>
         <div>
           JSON FORMATTER<small>by Kradexo</small>
         </div>
       </div>
-      <h1 className="tagline">Format, validate &amp; explore JSON in your browser</h1>
+      <h1 className="tagline">{tool.h1}</h1>
       <div className="spacer" />
       <span className="badge hide-sm" title="Your JSON is never uploaded or saved on a server">Private · Local</span>
       <button

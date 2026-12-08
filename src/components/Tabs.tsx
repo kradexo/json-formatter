@@ -16,6 +16,7 @@ const TABS: { id: View; label: string }[] = [
   { id: 'convert', label: 'Convert' },
   { id: 'schema', label: 'Schema' },
   { id: 'jwt', label: 'JWT' },
+  { id: 'generate', label: 'Generate' },
 ]
 
 // Keyboard undo outside the code editors, which keep their own undo for typing
@@ -105,7 +106,7 @@ export function Tabs() {
   const showToast = useStore((s) => s.showToast)
   const canUndo = useStore((s) => s.past.length > 0)
   const canRedo = useStore((s) => s.future.length > 0)
-  const converted = useConverted()
+  const converted = useConverted(view === 'convert')
   const fileRef = useRef<HTMLInputElement>(null)
 
   const isConvert = view === 'convert'
@@ -196,7 +197,7 @@ export function Tabs() {
         onChange={(e) => {
           readFileInto(e.target.files?.[0])
           // Diff, Schema and JWT have their own inputs, so show the imported file in Raw
-          if (view === 'diff' || view === 'schema' || view === 'jwt') setView('raw')
+          if (view === 'diff' || view === 'schema' || view === 'jwt' || view === 'generate') setView('raw')
           e.target.value = ''
         }}
       />

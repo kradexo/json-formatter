@@ -1,8 +1,9 @@
 import { create } from 'zustand'
 import type { Indent } from './lib/format'
+import { toolForPath } from './lib/tools'
 import { parseJson, type ParseResult } from './lib/validate'
 
-export type View = 'raw' | 'tree' | 'table' | 'graph' | 'query' | 'diff' | 'convert' | 'schema' | 'jwt'
+export type View = 'raw' | 'tree' | 'table' | 'graph' | 'query' | 'diff' | 'convert' | 'schema' | 'jwt' | 'generate'
 export type Theme = 'light' | 'dark'
 export type ConvertFormat = 'yaml' | 'csv' | 'xml' | 'ts' | 'schema'
 
@@ -67,6 +68,8 @@ function saveText(text: string) {
 }
 
 const initialText = savedText()
+// The page address picks the starting tab: /json-to-csv/ opens Convert with CSV chosen
+const startTool = toolForPath(location.pathname)
 
 function initialTheme(): Theme {
   try {
@@ -82,14 +85,14 @@ function initialTheme(): Theme {
 export const useStore = create<State>((set, get) => ({
   text: initialText,
   parsed: parseJson(initialText),
-  view: 'raw',
+  view: startTool.view,
   indent: 2,
   sortKeys: false,
   theme: initialTheme(),
   toast: null,
   diffLeft: '',
   diffRight: '',
-  convertFormat: 'yaml',
+  convertFormat: startTool.format ?? 'yaml',
   past: [],
   future: [],
   schemaText: '',
