@@ -83,19 +83,24 @@ test('find and replace changes every match', async ({ page }) => {
   await expect(editor(page)).toHaveText('{"status":"open","next":"open"}')
 })
 
-test('feedback opens a prefilled report and never includes the JSON', async ({ page, context }) => {
+test('feedback posts to the Google Form and never includes the JSON', async ({ page }) => {
   await typeJson(page, '{"secret":"do-not-send"}')
+  let sent = ''
+  await page.route('https://docs.google.com/forms/**', (r) => {
+    sent = r.request().postData() ?? ''
+    return r.fulfill({ body: 'ok' })
+  })
   await page.getByRole('button', { name: /Feedback/ }).click()
   const dialog = page.getByRole('dialog', { name: 'Send feedback' })
-  await expect(dialog).toBeVisible()
   const send = dialog.getByRole('button', { name: /Send/ })
   await expect(send).toBeDisabled()
   await dialog.getByRole('button', { name: /Bug/ }).click()
   await dialog.getByLabel('What happened, or what would help?').fill('Copy button does nothing')
-  await context.route('https://github.com/**', (r) => r.fulfill({ body: 'ok' }))
-  const [popup] = await Promise.all([context.waitForEvent('page'), send.click()])
-  const url = decodeURIComponent(popup.url())
-  expect(url).toContain('[Bug] Copy button does nothing')
-  expect(url).not.toContain('do-not-send')
+  await send.click()
+  await expect(page.getByText('Thanks! Your feedback was sent')).toBeVisible()
   await expect(dialog).toBeHidden()
+  const form = new URLSearchParams(sent)
+  expect(form.get('entry.1247676259')).toBe('Bug')
+  expect(form.get('entry.798732777')).toBe('Copy button does nothing')
+  expect(sent).not.toContain('do-not-send')
 })

@@ -5,10 +5,10 @@ import { useStore } from '../store'
 // Sheet, and the form can email each new one. Without a form, Send opens a prefilled GitHub issue.
 // action is the form's ".../formResponse" address; type, message and page are its fields' "entry.N" ids.
 const GOOGLE_FORM = {
-  action: '',
-  type: '',
-  message: '',
-  page: '',
+  action: 'https://docs.google.com/forms/d/e/1FAIpQLSdJZc02-WN2WJ-Bn48VzFztvR3V6r_ve5jMuBXQgcgKupf5Gg/formResponse',
+  type: 'entry.1247676259',
+  message: 'entry.798732777',
+  page: 'entry.785490436',
 }
 const ISSUES_URL = 'https://github.com/kradexo/json-formatter/issues/new'
 
