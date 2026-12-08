@@ -6,7 +6,7 @@ import { beautify } from '../lib/format'
 import { SAMPLE } from '../lib/sample'
 import { useStore, type View } from '../store'
 
-// Four ways to look at the JSON stay in view; the tools that do something with it sit in one menu.
+// Ways to look at the JSON, then tools that do something with it, shown as two groups.
 const TABS: { id: View; label: string }[] = [
   { id: 'raw', label: 'Raw' },
   { id: 'tree', label: 'Tree' },
@@ -37,53 +37,6 @@ function useDismiss(open: boolean, ref: React.RefObject<HTMLElement | null>, clo
   }, [open, ref, close])
 }
 
-function ToolsMenu({ view, setView }: { view: View; setView: (v: View) => void }) {
-  const [open, setOpen] = useState(false)
-  const [pos, setPos] = useState({ top: 0, left: 0 })
-  const ref = useRef<HTMLDivElement>(null)
-  const close = useCallback(() => setOpen(false), [])
-  useDismiss(open, ref, close)
-  const active = TOOLS.find((t) => t.id === view)
-
-  return (
-    <div className="menu-wrap" ref={ref}>
-      <button
-        role="tab"
-        className="tab tools-tab"
-        aria-selected={!!active}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect()
-          setPos({ top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - 308)) })
-          setOpen(!open)
-        }}
-      >
-        {active ? active.label : 'Tools'} <span className="caret">▾</span>
-      </button>
-      {open && (
-        <div className="menu tools-menu" role="menu" aria-label="Tools" style={pos}>
-          {TOOLS.map((t) => (
-            <button
-              key={t.id}
-              role="menuitem"
-              className="tool-item"
-              aria-current={view === t.id}
-              onClick={() => {
-                setOpen(false)
-                setView(t.id)
-              }}
-            >
-              <b>{t.label}</b>
-              <span>{t.hint}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
 // Keyboard undo outside the code editors, which keep their own undo for typing
 const inEditable = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || !!el.closest('.cm-editor, input, textarea'))
@@ -106,10 +59,10 @@ function ImportMenu({ onFile }: { onFile: () => void }) {
           setPos({ top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) })
           setOpen(!open)
         }}
-        aria-label="Import"
+        aria-label="Import" title="Import"
         aria-expanded={open}
       >
-        ⤒ <span className="hide-sm">Import</span>
+        ⤒ <span className="hide-md">Import</span>
       </button>
       {open && (
         <div className="menu" role="dialog" aria-label="Import JSON" style={pos}>
@@ -218,12 +171,21 @@ export function Tabs() {
 
   return (
     <nav className="tabs" role="tablist">
-      {TABS.map((t) => (
-        <button key={t.id} role="tab" className="tab" aria-selected={view === t.id} onClick={() => setView(t.id)}>
-          {t.label}
-        </button>
-      ))}
-      <ToolsMenu view={view} setView={setView} />
+      <div className="tab-group" aria-label="Views">
+        {TABS.map((t) => (
+          <button key={t.id} role="tab" className="tab" aria-selected={view === t.id} onClick={() => setView(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <span className="tab-sep" aria-hidden="true" />
+      <div className="tab-group" aria-label="Tools">
+        {TOOLS.map((t) => (
+          <button key={t.id} role="tab" className="tab" aria-selected={view === t.id} title={t.hint} onClick={() => setView(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
       <div className="spacer" />
       <button className="tab-act icon" onClick={() => useStore.getState().undo()} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl Z)">
         ↶
@@ -231,18 +193,18 @@ export function Tabs() {
       <button className="tab-act icon" onClick={() => useStore.getState().redo()} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl Y)">
         ↷
       </button>
-      <button className="tab-act" onClick={loadSample} aria-label="Sample">
-        ✦ <span className="hide-sm">Sample</span>
+      <button className="tab-act" onClick={loadSample} aria-label="Sample" title="Sample">
+        ✦ <span className="hide-md">Sample</span>
       </button>
       <ImportMenu onFile={() => fileRef.current?.click()} />
-      <button className="tab-act" onClick={exportFile} aria-label="Export">
-        ⤓ <span className="hide-sm">Export</span>
+      <button className="tab-act" onClick={exportFile} aria-label="Export" title="Export">
+        ⤓ <span className="hide-md">Export</span>
       </button>
       <button className="tab-act" onClick={copy} aria-label="Copy">
         ⧉ <span className="hide-sm">Copy</span>
       </button>
-      <button className="tab-act" onClick={clear} aria-label="Clear">
-        ✕ <span className="hide-sm">Clear</span>
+      <button className="tab-act" onClick={clear} aria-label="Clear" title="Clear">
+        ✕ <span className="hide-md">Clear</span>
       </button>
       <input
         ref={fileRef}

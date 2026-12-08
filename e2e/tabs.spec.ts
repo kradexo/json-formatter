@@ -1,9 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
-/** The tools (Convert, Diff, Query…) sit in the Tools menu next to the view tabs. */
 async function openTool(page: Page, name: string) {
-  await page.locator('.tools-tab').click()
-  await page.getByRole('menuitem', { name }).click()
+  await page.getByRole('tab', { name, exact: true }).click()
 }
 
 async function typeInto(page: Page, editor: ReturnType<Page['locator']>, text: string) {
