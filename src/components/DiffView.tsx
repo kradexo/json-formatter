@@ -3,11 +3,13 @@ import CodeMirror from '@uiw/react-codemirror'
 import { useMemo } from 'react'
 import { useDiff } from '../hooks'
 import type { Change } from '../lib/diff'
+import { stringify as exact } from 'lossless-json'
+import { jsonHighlight, navyTheme } from '../lib/lightTheme'
 import { parseJson } from '../lib/validate'
 import { useStore } from '../store'
 
 const short = (v: unknown) => {
-  const s = JSON.stringify(v)
+  const s = exact(v) ?? String(v)
   return s.length > 80 ? s.slice(0, 77) + '…' : s
 }
 
@@ -15,7 +17,7 @@ function Side({ side, placeholder }: { side: 'left' | 'right'; placeholder: stri
   const text = useStore((s) => (side === 'left' ? s.diffLeft : s.diffRight))
   const theme = useStore((s) => s.theme)
   const setDiff = useStore((s) => s.setDiff)
-  const extensions = useMemo(() => [json()], [])
+  const extensions = useMemo(() => [json(), jsonHighlight], [])
   const parsed = parseJson(text)
   return (
     <div className="diff-side" data-testid={`diff-${side}`}>
@@ -27,7 +29,7 @@ function Side({ side, placeholder }: { side: 'left' | 'right'; placeholder: stri
         <CodeMirror
           value={text}
           onChange={(t) => setDiff(side, t)}
-          theme={theme}
+          theme={theme === 'dark' ? navyTheme : 'light'}
           extensions={extensions}
           placeholder={placeholder}
           basicSetup={{ highlightActiveLine: false, autocompletion: false }}

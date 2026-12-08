@@ -1,16 +1,20 @@
-import { useMemo } from 'react'
-import { toCsv } from './lib/convert/csv'
-import { toXml } from './lib/convert/xml'
-import { toYaml } from './lib/convert/yaml'
+import { useEffect, useMemo, useState } from 'react'
 import { diffJson } from './lib/diff'
+import { toolForPath, toolForView, type Tool } from './lib/tools'
 import { parseJson } from './lib/validate'
 import { useStore, type ConvertFormat } from './store'
 
-export const CONVERTERS: Record<ConvertFormat, { label: string; ext: string; mime: string; run: (v: unknown) => string }> = {
-  yaml: { label: 'YAML', ext: 'yaml', mime: 'text/yaml', run: toYaml },
-  csv: { label: 'CSV', ext: 'csv', mime: 'text/csv', run: toCsv },
-  xml: { label: 'XML', ext: 'xml', mime: 'application/xml', run: toXml },
+export const CONVERTERS: Record<ConvertFormat, { label: string; ext: string; mime: string }> = {
+  yaml: { label: 'YAML', ext: 'yaml', mime: 'text/yaml' },
+  csv: { label: 'CSV', ext: 'csv', mime: 'text/csv' },
+  xml: { label: 'XML', ext: 'xml', mime: 'application/xml' },
+  ts: { label: 'TS', ext: 'ts', mime: 'text/plain' },
+  schema: { label: 'Schema', ext: 'schema.json', mime: 'application/schema+json' },
 }
+
+type Converters = typeof import('./lib/converters')
+let converters: Promise<Converters> | null = null
+const loadConverters = () => (converters ??= import('./lib/converters'))
 
 export function useDiff() {
   const left = useStore((s) => s.diffLeft)
@@ -23,8 +27,23 @@ export function useDiff() {
   }, [left, right])
 }
 
-export function useConverted(): string | null {
+/** The tool page that matches the open tab: the current address if it fits, else the tab's own page. */
+export function useTool(): Tool {
+  const view = useStore((s) => s.view)
+  const format = useStore((s) => s.convertFormat)
+  return useMemo(() => {
+    const here = toolForPath(location.pathname)
+    return here.view === view && (view !== 'convert' || here.format === format) ? here : toolForView(view, format)
+  }, [view, format])
+}
+
+/** The open JSON in the chosen format. Only works out a result while `active` (the Convert tab is open). */
+export function useConverted(active = true): string | null {
   const parsed = useStore((s) => s.parsed)
   const format = useStore((s) => s.convertFormat)
-  return useMemo(() => (parsed.kind === 'ok' ? CONVERTERS[format].run(parsed.value) : null), [parsed, format])
+  const [mod, setMod] = useState<Converters | null>(null)
+  useEffect(() => {
+    if (active && !mod) loadConverters().then(setMod)
+  }, [active, mod])
+  return useMemo(() => (active && mod && parsed.kind === 'ok' ? mod.RUN[format](parsed.value) : null), [active, mod, parsed, format])
 }

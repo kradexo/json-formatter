@@ -1,3 +1,5 @@
+import { isBig, isContainer, toJson } from './json'
+
 export type Stats = {
   type: string
   bytes: number
@@ -22,7 +24,7 @@ export function formatBytes(n: number) {
 export function typeLabel(value: unknown) {
   if (Array.isArray(value)) return `Array (${value.length})`
   if (value === null) return 'null'
-  return typeof value === 'object' ? 'Object' : typeof value
+  return isContainer(value) ? 'Object' : isBig(value) ? 'number' : typeof value
 }
 
 export function computeStats(text: string, value: unknown): Stats {
@@ -32,7 +34,7 @@ export function computeStats(text: string, value: unknown): Stats {
   while (stack.length) {
     const [v, d] = stack.pop()!
     if (d > depth) depth = d
-    if (v && typeof v === 'object') {
+    if (isContainer(v)) {
       const children = Array.isArray(v) ? v : Object.values(v)
       if (!Array.isArray(v)) keys += children.length
       for (const c of children) stack.push([c, d + 1])
@@ -41,7 +43,7 @@ export function computeStats(text: string, value: unknown): Stats {
   return {
     type: typeLabel(value),
     bytes: byteSize(text),
-    minifiedBytes: byteSize(JSON.stringify(value)),
+    minifiedBytes: byteSize(toJson(value)),
     keys,
     depth,
     lines: text.split('\n').length,

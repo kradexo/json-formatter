@@ -1,8 +1,53 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { defineConfig, type Plugin } from 'vite'
+import { TOOLS, toolPath } from './src/lib/tools.ts'
+
+// The site's address, for canonical links and the sitemap. Set SITE_URL when building for the live domain.
+const SITE_URL = (process.env.SITE_URL ?? '').replace(/\/+$/, '')
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+
+/** After the build, writes dist/<tool>/index.html for every tool with its own title and description. */
+function toolPages(): Plugin {
+  return {
+    name: 'kradexo-tool-pages',
+    apply: 'build',
+    closeBundle() {
+      const base = readFileSync('dist/index.html', 'utf8')
+      for (const t of TOOLS) {
+        const url = SITE_URL + toolPath(t)
+        const head = [
+          `<title>${esc(t.title)}</title>`,
+          `<meta name="description" content="${esc(t.description)}" />`,
+          `<meta property="og:title" content="${esc(t.title)}" />`,
+          `<meta property="og:description" content="${esc(t.description)}" />`,
+          `<meta property="og:type" content="website" />`,
+          SITE_URL ? `<link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />` : '',
+        ].filter(Boolean).join('\n    ')
+        const html = base
+          .replace(/<title>[\s\S]*?<\/title>/, '')
+          .replace(/<meta name="description"[^>]*>/, '')
+          .replace('</head>', `    ${head}\n  </head>`)
+          // Text for crawlers and for the moment before the app starts; React replaces it
+          .replace('<div id="root"></div>', `<div id="root"><h1>${esc(t.h1)}</h1><p>${esc(t.intro)}</p></div>`)
+        const dir = t.slug ? `dist/${t.slug}` : 'dist'
+        mkdirSync(dir, { recursive: true })
+        writeFileSync(`${dir}/index.html`, html)
+      }
+      if (SITE_URL) {
+        const urls = TOOLS.map((t) => `  <url><loc>${SITE_URL}${toolPath(t)}</loc></url>`).join('\n')
+        writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`)
+        writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`)
+      }
+    },
+  }
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), toolPages()],
+  // Lazy views import these; listing them stops the dev server from reloading the page on first use
+  optimizeDeps: { include: ['ajv', 'ajv/dist/2020', 'jsonpath-plus', 'lossless-json'] },
   test: { include: ['src/**/*.test.ts'] },
 })

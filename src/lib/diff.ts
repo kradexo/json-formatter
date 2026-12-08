@@ -3,7 +3,10 @@ export type Change =
   | { kind: 'removed'; path: string; before: unknown }
   | { kind: 'changed'; path: string; before: unknown; after: unknown }
 
-const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+import { isBig, isObj as isObject } from './json'
+
+const sameScalar = (a: unknown, b: unknown) =>
+  isBig(a) || isBig(b) ? String(isBig(a) ? a.value : a) === String(isBig(b) ? b.value : b) : Object.is(a, b)
 
 function join(path: string, key: string | number) {
   if (typeof key === 'number') return `${path}[${key}]`
@@ -33,6 +36,6 @@ export function diffJson(before: unknown, after: unknown, path = '$', out: Chang
     }
     return out
   }
-  if (!Object.is(before, after)) out.push({ kind: 'changed', path, before, after })
+  if (!sameScalar(before, after)) out.push({ kind: 'changed', path, before, after })
   return out
 }
