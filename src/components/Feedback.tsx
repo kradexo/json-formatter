@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { useStore } from '../store'
 
-// Where feedback goes. With an email set, Send opens the visitor's mail app; without one it opens a GitHub issue.
-const FEEDBACK_EMAIL = ''
+// Where feedback goes. With a Google Form set, Send posts straight into it: answers land in the form's
+// Sheet, and the form can email each new one. Without a form, Send opens a prefilled GitHub issue.
+// action is the form's ".../formResponse" address; type, message and page are its fields' "entry.N" ids.
+const GOOGLE_FORM = {
+  action: '',
+  type: '',
+  message: '',
+  page: '',
+}
 const ISSUES_URL = 'https://github.com/kradexo/json-formatter/issues/new'
 
 const KINDS = ['Bug', 'Idea', 'Other'] as const
@@ -11,6 +19,8 @@ export function Feedback() {
   const [open, setOpen] = useState(false)
   const [kind, setKind] = useState<Kind>('Idea')
   const [message, setMessage] = useState('')
+  const [sending, setSending] = useState(false)
+  const showToast = useStore((s) => s.showToast)
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -20,15 +30,36 @@ export function Feedback() {
     if (!open && d.open) d.close()
   }, [open])
 
-  const send = () => {
-    const title = `[${kind}] ${message.trim().split('\n')[0].slice(0, 70)}`
-    const body = `${message.trim()}\n\n---\nPage: ${location.pathname}\nBrowser: ${navigator.userAgent}`
-    const url = FEEDBACK_EMAIL
-      ? `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('JSON Formatter feedback ' + title)}&body=${encodeURIComponent(body)}`
-      : `${ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`
-    window.open(url, '_blank', 'noopener')
+  const done = () => {
     setOpen(false)
     setMessage('')
+  }
+
+  const send = async () => {
+    const text = message.trim()
+    if (GOOGLE_FORM.action) {
+      setSending(true)
+      const body = new URLSearchParams({
+        [GOOGLE_FORM.type]: kind,
+        [GOOGLE_FORM.message]: text,
+        [GOOGLE_FORM.page]: location.pathname,
+      })
+      try {
+        // Google does not let another site read its reply, so a request that went out counts as delivered
+        await fetch(GOOGLE_FORM.action, { method: 'POST', mode: 'no-cors', body })
+        showToast('Thanks! Your feedback was sent')
+        done()
+      } catch {
+        showToast('Could not send. Check your connection and try again')
+      } finally {
+        setSending(false)
+      }
+      return
+    }
+    const title = `[${kind}] ${text.split('\n')[0].slice(0, 70)}`
+    const body = `${text}\n\n---\nPage: ${location.pathname}\nBrowser: ${navigator.userAgent}`
+    window.open(`${ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener')
+    done()
   }
 
   return (
@@ -41,7 +72,7 @@ export function Feedback() {
           method="dialog"
           onSubmit={(e) => {
             e.preventDefault()
-            if (message.trim()) send()
+            if (message.trim() && !sending) send()
           }}
         >
           <div className="feedback-head">
@@ -61,14 +92,15 @@ export function Feedback() {
           <textarea
             id="feedback-text"
             rows={5}
+            maxLength={4000}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={kind === 'Bug' ? 'Steps to see the problem, and what you expected' : 'Your idea or comment'}
             autoFocus
           />
           <small>Your JSON is not attached. Only what you type here is sent.</small>
-          <button className="btn primary" type="submit" disabled={!message.trim()}>
-            Send {FEEDBACK_EMAIL ? 'by email' : 'on GitHub'}
+          <button className="btn primary" type="submit" disabled={!message.trim() || sending}>
+            {sending ? 'Sending…' : GOOGLE_FORM.action ? 'Send' : 'Send on GitHub'}
           </button>
         </form>
       </dialog>
