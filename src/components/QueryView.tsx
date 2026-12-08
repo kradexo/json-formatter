@@ -2,16 +2,8 @@ import { JSONPath } from 'jsonpath-plus'
 import { stringify as exact } from 'lossless-json'
 import { useDeferredValue, useMemo } from 'react'
 import { copyText } from '../lib/files'
+import { suggestQueries } from '../lib/querySuggest'
 import { useStore } from '../store'
-
-const EXAMPLES: [string, string][] = [
-  ['$..*', 'every value'],
-  ['$.*', 'top-level values'],
-  ['$..id', 'every "id"'],
-  ['$..[0]', 'first item of each array'],
-  ['$..[?(@.fare > 200)]', 'items with fare above 200'],
-  ['$..[?(@.status == "completed")].id', 'ids where status is completed'],
-]
 
 type Result = { ok: true; items: { path: string; value: unknown }[] } | { ok: false; message: string }
 
@@ -22,6 +14,7 @@ export default function QueryView() {
   const showToast = useStore((s) => s.showToast)
   const q = useDeferredValue(query.trim())
   const value = parsed.kind === 'ok' ? parsed.value : undefined
+  const suggestions = useMemo(() => (value === undefined ? [] : suggestQueries(value)), [value])
 
   const result = useMemo((): Result | null => {
     if (value === undefined || !q) return null
@@ -67,10 +60,10 @@ export default function QueryView() {
           Open in Raw
         </button>
       </div>
-      <div className="chips">
-        {EXAMPLES.map(([path, label]) => (
-          <button key={path} className="chip" onClick={() => setQuery(path)} title={path}>
-            {label}
+      <div className="chips" data-testid="query-suggestions">
+        {suggestions.map((s) => (
+          <button key={s.path} className="chip" onClick={() => setQuery(s.path)} title={s.path}>
+            {s.label}
           </button>
         ))}
       </div>

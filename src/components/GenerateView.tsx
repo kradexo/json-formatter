@@ -15,11 +15,23 @@ export default function GenerateView() {
   const theme = useStore((s) => s.theme)
   const showToast = useStore((s) => s.showToast)
   const [mode, setMode] = useState<Mode>(parsed.kind === 'ok' ? 'like' : 'template')
-  const [count, setCount] = useState(50)
+  // Kept as text so the box can be briefly empty while typing; n is the number actually used
+  const [count, setCount] = useState('50')
   const [seed, setSeed] = useState(1)
   const [template, setTemplate] = useState(EXAMPLE_TEMPLATE)
   const extensions = useMemo(() => [json(), jsonHighlight], [])
-  const n = Math.min(MAX, Math.max(1, Math.floor(count) || 1))
+  const n = Math.min(MAX, Math.max(1, Number(count) || 1))
+
+  const onCount = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let v = e.target.value.replace(/\D/g, '').replace(/^0+/, '')
+    if (Number(v) > MAX) {
+      v = String(MAX)
+      showToast(`Up to ${MAX.toLocaleString()} records`)
+    }
+    // A number input keeps showing "012" when React's value is 12, so set the box directly
+    if (e.target.value !== v) e.target.value = v
+    setCount(v)
+  }
 
   const result = useMemo((): { text: string; note?: string } | { error: string } => {
     if (mode === 'like') {
@@ -51,10 +63,20 @@ export default function GenerateView() {
         </div>
         <label className="gen-count">
           Records
-          <input className="input" type="number" min={1} max={MAX} value={count} onChange={(e) => setCount(+e.target.value)} aria-label="Number of records" />
+          <input
+            className="input"
+            type="number"
+            min={1}
+            max={MAX}
+            value={count}
+            onChange={onCount}
+            onBlur={() => !count && setCount('1')}
+            aria-label="Number of records"
+            title={`1 to ${MAX.toLocaleString()}`}
+          />
         </label>
-        {[10, 50, 100, 1000].map((c) => (
-          <button key={c} className="chip" onClick={() => setCount(c)}>
+        {[10, 50, 100, 1000, 5000].map((c) => (
+          <button key={c} className="chip" onClick={() => setCount(String(c))}>
             {c}
           </button>
         ))}

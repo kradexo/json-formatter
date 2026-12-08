@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { loadFromUrl, readFileInto } from '../actions'
+import { loadFromUrl, loadSample, modKey, readFileInto } from '../actions'
 import { CONVERTERS, useConverted } from '../hooks'
 import { copyText, downloadText } from '../lib/files'
-import { beautify } from '../lib/format'
 import { requestFind } from '../lib/editorRef'
-import { SAMPLE } from '../lib/sample'
 import { useStore, type View } from '../store'
 
 // Ways to look at the JSON, then tools that do something with it, shown as two groups.
@@ -16,11 +14,11 @@ const TABS: { id: View; label: string }[] = [
 ]
 const TOOLS: { id: View; label: string; hint: string }[] = [
   { id: 'convert', label: 'Convert', hint: 'To YAML, CSV, XML or TypeScript' },
-  { id: 'diff', label: 'Diff', hint: 'Compare two JSON documents' },
   { id: 'query', label: 'Query', hint: 'Pick values with JSONPath' },
   { id: 'schema', label: 'Schema', hint: 'Make or check a JSON Schema' },
-  { id: 'jwt', label: 'JWT', hint: 'Decode a token' },
   { id: 'generate', label: 'Generate', hint: 'Make dummy test data' },
+  { id: 'jwt', label: 'JWT', hint: 'Decode a token' },
+  { id: 'diff', label: 'Diff', hint: 'Compare two JSON documents' },
 ]
 
 /** Closes a popup on an outside click or Escape. */
@@ -74,7 +72,7 @@ function ImportMenu({ onFile }: { onFile: () => void }) {
               onFile()
             }}
           >
-            📄 Choose a file <kbd>Ctrl O</kbd>
+            📄 Choose a file <kbd>{modKey}O</kbd>
           </button>
           <form
             className="url-form"
@@ -159,15 +157,21 @@ export function Tabs() {
   }, [])
 
   const clear = () => {
-    if (!useStore.getState().text) return showToast('Already empty')
+    const st = useStore.getState()
+    if (view === 'diff') {
+      if (!st.diffLeft && !st.diffRight) return showToast('Already empty')
+      st.setDiff('left', '')
+      st.setDiff('right', '')
+      return showToast('Diff cleared')
+    }
+    if (view === 'jwt') {
+      if (!st.jwtText) return showToast('Already empty')
+      st.setJwtText('')
+      return showToast('Token cleared')
+    }
+    if (!st.text) return showToast('Already empty')
     useStore.getState().commit('')
     showToast('Cleared')
-  }
-
-  const loadSample = () => {
-    const { indent, commit } = useStore.getState()
-    commit(beautify(SAMPLE, indent))
-    showToast('Sample loaded')
   }
 
   return (

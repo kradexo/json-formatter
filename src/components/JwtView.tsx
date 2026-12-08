@@ -1,9 +1,7 @@
 import { useMemo } from 'react'
 import { decodeJwt } from '../lib/jwt'
+import { makeSampleJwt } from '../lib/sampleJwt'
 import { useStore } from '../store'
-
-const SAMPLE_JWT =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDQyIiwibmFtZSI6IlJhdmkgS3VtYXIiLCJyb2xlIjoiZHJpdmVyIiwiaWF0IjoxNzY1MTgwMDAwLCJleHAiOjE3NjUxODM2MDB9.c2lnbmF0dXJlLW5vdC12ZXJpZmllZA'
 
 const pretty = (v: unknown) => JSON.stringify(v, null, 2)
 
@@ -17,7 +15,7 @@ export default function JwtView() {
       <div className="jwt-input">
         <div className="diff-head">
           <span>Token</span>
-          <button className="link-btn" onClick={() => setToken(SAMPLE_JWT)}>
+          <button className="link-btn" onClick={() => setToken(makeSampleJwt())}>
             Try a sample token
           </button>
         </div>

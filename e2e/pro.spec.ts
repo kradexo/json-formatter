@@ -93,7 +93,7 @@ test('JWT tab decodes a token and shows its expiry', async ({ page }) => {
   await page.getByRole('button', { name: 'Try a sample token' }).click()
   const out = page.getByTestId('jwt-out')
   await expect(out).toContainText('"alg": "HS256"')
-  await expect(out).toContainText('"name": "Ravi Kumar"')
+  await expect(out).toContainText('"role": "')
   await expect(out).toContainText('Expires')
   await expect(out).toContainText('signature is not checked')
 })
