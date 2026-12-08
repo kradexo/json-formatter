@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Editor } from './components/Editor'
 import { TreeView } from './components/TreeView'
 import { Faq } from './components/Faq'
@@ -8,7 +8,7 @@ import { StatusBar } from './components/StatusBar'
 import { Tabs } from './components/Tabs'
 import { Toast } from './components/Toast'
 import { useTool } from './hooks'
-import { toolPath } from './lib/tools'
+import { toolForPath, toolPath } from './lib/tools'
 import { useStore } from './store'
 
 // Heavier views load on first use, so the formatter itself opens fast
@@ -29,14 +29,32 @@ export default function App() {
     document.documentElement.dataset.theme = theme
   }, [theme])
 
-  // Keep the address, title and description in step with the open tab, so a copied link opens the same tool
+  // Keep the address, title and description in step with the open tab, so a copied link opens the same tool.
+  // Each tab switch is a browser history entry, so Back and Forward move between the tabs you opened.
   const tool = useTool()
+  const firstPath = useRef(true)
   useEffect(() => {
     const path = toolPath(tool)
-    if (location.pathname !== path) history.replaceState(null, '', path + location.search + location.hash)
+    if (location.pathname !== path) {
+      const url = path + location.search + location.hash
+      if (firstPath.current) history.replaceState(null, '', url)
+      else history.pushState(null, '', url)
+    }
+    firstPath.current = false
     document.title = tool.title
     document.querySelector('meta[name="description"]')?.setAttribute('content', tool.description)
   }, [tool])
+
+  useEffect(() => {
+    const onPop = () => {
+      const t = toolForPath(location.pathname)
+      const st = useStore.getState()
+      if (t.format) st.setConvertFormat(t.format)
+      st.setView(t.view)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   return (
     <>

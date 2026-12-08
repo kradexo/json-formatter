@@ -4,7 +4,21 @@ import { beautify, minify, type Indent } from '../lib/format'
 import { stringify } from '../lib/stringify'
 import type { ConvertFormat } from '../store'
 import { computeStats, formatBytes, byteSize } from '../lib/stats'
+import { parseJson } from '../lib/validate'
 import { useStore } from '../store'
+
+/** The JSON inside a document that is one escaped string, such as "{\"a\":1}"; null when it is anything else. */
+let last: { parsed: unknown; inner: unknown } = { parsed: null, inner: null }
+function innerJson(parsed: ReturnType<typeof parseJson>): unknown {
+  if (last.parsed === parsed) return last.inner // the side panel asks on every store change; parse once per document
+  let inner: unknown = null
+  if (parsed.kind === 'ok' && typeof parsed.value === 'string') {
+    const r = parseJson(parsed.value)
+    if (r.kind === 'ok' && r.value !== null && typeof r.value === 'object') inner = r.value
+  }
+  last = { parsed, inner }
+  return inner
+}
 
 const INDENTS: { value: Indent; label: string }[] = [
   { value: 2, label: '2 spaces' },
@@ -55,6 +69,8 @@ export function SidePanel() {
   const indent = useStore((s) => s.indent)
   const sortKeys = useStore((s) => s.sortKeys)
   const view = useStore((s) => s.view)
+  // A stringified document gets "Parse string" instead, so pressing twice undoes the first press and never escapes twice
+  const stringified = useStore((s) => innerJson(s.parsed) !== null)
 
   // Settings re-apply to the current document right away, like the mockup.
   const run = (action: 'beautify' | 'minify', opts?: { indent?: Indent; sortKeys?: boolean; quiet?: boolean }) => {
@@ -80,6 +96,12 @@ export function SidePanel() {
   const stringifyText = () => {
     const st = useStore.getState()
     if (st.parsed.kind !== 'ok') return st.showToast(st.parsed.kind === 'empty' ? 'Nothing to stringify' : 'Invalid JSON — try Repair')
+    const inner = innerJson(st.parsed)
+    if (inner !== null) {
+      st.commit(beautify(inner, st.indent, st.sortKeys))
+      return st.showToast('Parsed the string back into JSON')
+    }
+    if (typeof st.parsed.value === 'string') return st.showToast('Already a string. Stringify works on objects and arrays')
     st.commit(stringify(st.parsed.value))
     st.showToast('Stringified')
   }
@@ -128,8 +150,8 @@ export function SidePanel() {
             <button className="btn" onClick={repairText}>
               ✚ Repair
             </button>
-            <button className="btn" onClick={stringifyText}>
-              " " Stringify
+            <button className="btn" onClick={stringifyText} title={stringified ? 'Turn the escaped string back into JSON' : 'Turn the JSON into one escaped string'}>
+              {stringified ? '{ } Parse string' : '" " Stringify'}
             </button>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { loadFromUrl, readFileInto } from '../actions'
 import { CONVERTERS, useConverted } from '../hooks'
 import { copyText, downloadText } from '../lib/files'
 import { beautify } from '../lib/format'
+import { requestFind } from '../lib/editorRef'
 import { SAMPLE } from '../lib/sample'
 import { useStore, type View } from '../store'
 
@@ -192,6 +193,17 @@ export function Tabs() {
       </button>
       <button className="tab-act icon" onClick={() => useStore.getState().redo()} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl Y)">
         ↷
+      </button>
+      <button
+        className="tab-act"
+        onClick={() => {
+          if (view !== 'raw') setView('raw')
+          requestFind()
+        }}
+        aria-label="Find"
+        title="Find and replace (Ctrl F, Ctrl H)"
+      >
+        ⌕ <span className="hide-md">Find</span>
       </button>
       <button className="tab-act" onClick={loadSample} aria-label="Sample" title="Sample">
         ✦ <span className="hide-md">Sample</span>

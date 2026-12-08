@@ -1,4 +1,5 @@
 import { useTool } from '../hooks'
+import { Feedback } from './Feedback'
 import { useStore } from '../store'
 
 export function Header() {
@@ -18,6 +19,7 @@ export function Header() {
       </div>
       <h1 className="tagline">{tool.h1}</h1>
       <div className="spacer" />
+      <Feedback />
       <span className="badge hide-sm" title="Your JSON is never uploaded or saved on a server">Private · Local</span>
       <button
         className="icon-btn"

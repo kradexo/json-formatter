@@ -20,11 +20,15 @@ type State = {
   convertFormat: ConvertFormat
   past: string[]
   future: string[]
+  /** When the last keystroke landed, so a pause starts a new undo step */
+  lastEdit: number
   schemaText: string
   jwtText: string
   queryText: string
-  /** Typing in the editor (CodeMirror keeps its own undo for that) */
+  /** Replaces the document without touching the undo history */
   setText: (text: string) => void
+  /** Typing in the editor: a burst of keystrokes becomes one undo step */
+  edit: (text: string) => void
   /** A whole-document change from a button, tree edit or import: can be undone */
   commit: (text: string) => void
   undo: () => void
@@ -41,7 +45,17 @@ type State = {
   showToast: (message: string) => void
 }
 
-const HISTORY = 50
+const HISTORY = 100
+// Undo keeps whole copies of the document, so a few big files must not fill the memory
+const HISTORY_CHARS = 40_000_000
+
+/** The newest entries of an undo list that fit both limits. */
+export function capHistory(list: string[]): string[] {
+  let total = 0
+  let keep = list.length
+  while (keep > 0 && list.length - keep < HISTORY && total + list[keep - 1].length <= HISTORY_CHARS) total += list[--keep].length
+  return list.slice(keep)
+}
 const SAVED_KEY = 'jf-last'
 // Big documents are not saved: localStorage holds about 5 MB per site
 const SAVE_LIMIT = 1_500_000
@@ -95,6 +109,7 @@ export const useStore = create<State>((set, get) => ({
   convertFormat: startTool.format ?? 'yaml',
   past: [],
   future: [],
+  lastEdit: 0,
   schemaText: '',
   jwtText: '',
   queryText: '$..*',
@@ -102,22 +117,31 @@ export const useStore = create<State>((set, get) => ({
     saveText(text)
     set({ text, parsed: parseJson(text) })
   },
+  edit: (text) => {
+    const { text: current, past, lastEdit } = get()
+    if (text === current) return
+    const now = Date.now()
+    // keystrokes less than a second apart are one step; the first after a pause saves the text before it
+    if (now - lastEdit > 1000) set({ past: capHistory([...past, current]) })
+    set({ future: [], lastEdit: now })
+    get().setText(text)
+  },
   commit: (text) => {
     const { text: current, past } = get()
     if (text === current) return
-    set({ past: [...past, current].slice(-HISTORY), future: [] })
+    set({ past: capHistory([...past, current]), future: [], lastEdit: 0 })
     get().setText(text)
   },
   undo: () => {
     const { past, future, text } = get()
     if (!past.length) return get().showToast('Nothing to undo')
-    set({ past: past.slice(0, -1), future: [text, ...future] })
+    set({ past: past.slice(0, -1), future: [text, ...future], lastEdit: 0 })
     get().setText(past[past.length - 1])
   },
   redo: () => {
     const { past, future, text } = get()
     if (!future.length) return get().showToast('Nothing to redo')
-    set({ past: [...past, text], future: future.slice(1) })
+    set({ past: capHistory([...past, text]), future: future.slice(1), lastEdit: 0 })
     get().setText(future[0])
   },
   setSchemaText: (schemaText) => set({ schemaText }),

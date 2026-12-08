@@ -1,7 +1,10 @@
 import { json } from '@codemirror/lang-json'
 import { linter, lintGutter, type Diagnostic } from '@codemirror/lint'
-import CodeMirror, { EditorView } from '@uiw/react-codemirror'
-import { useMemo, useState } from 'react'
+import { search } from '@codemirror/search'
+import { keymap } from '@codemirror/view'
+import CodeMirror, { EditorView, Prec } from '@uiw/react-codemirror'
+import { useEffect, useMemo, useState } from 'react'
+import { openFind, setEditor } from '../lib/editorRef'
 import { useStore } from '../store'
 import { readFileInto } from '../actions'
 import { jsonHighlight, navyTheme } from '../lib/lightTheme'
@@ -22,17 +25,42 @@ const baseTheme = EditorView.theme({
   '&': { backgroundColor: 'var(--panel)' },
   '.cm-gutters': { backgroundColor: 'var(--panel)', borderRight: '1px solid var(--line)', color: 'var(--nl)' },
   '.cm-content': { padding: '12px 0' },
+  // Find and replace bar, in the page's colours
+  '.cm-panels': { backgroundColor: 'var(--panel)', color: 'var(--text)' },
+  '.cm-panels.cm-panels-top': { borderBottom: '1px solid var(--line)' },
+  '.cm-search': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', padding: '8px 12px', fontSize: '13px' },
+  '.cm-search br': { flexBasis: '100%', height: 0, content: '""' },
+  '.cm-search input.cm-textfield': { background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: '6px', padding: '5px 8px', fontSize: '13px', minWidth: '180px' },
+  '.cm-search input.cm-textfield:focus': { outline: '2px solid var(--accent-line)', outlineOffset: '-1px' },
+  '.cm-search .cm-button': { background: 'var(--bg)', backgroundImage: 'none', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: '6px', padding: '4px 10px', fontSize: '12px', textTransform: 'capitalize' },
+  '.cm-search .cm-button:hover': { background: 'var(--accent)' },
+  '.cm-search label': { display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--muted)', fontSize: '12px', textTransform: 'capitalize' },
+  '.cm-search button[name=close]': { color: 'var(--muted)', fontSize: '18px', right: '10px', top: '6px' },
+  '.cm-searchMatch': { backgroundColor: 'color-mix(in srgb, var(--n) 30%, transparent)', outline: '1px solid color-mix(in srgb, var(--n) 60%, transparent)' },
+  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'color-mix(in srgb, var(--n) 60%, transparent)' },
 })
+
+// One undo history for the whole page: Ctrl Z in the editor steps back through typing and button changes alike
+const undoKeys = Prec.highest(
+  keymap.of([
+    { key: 'Mod-z', run: () => (useStore.getState().undo(), true) },
+    { key: 'Mod-y', run: () => (useStore.getState().redo(), true) },
+    { key: 'Mod-Shift-z', run: () => (useStore.getState().redo(), true) },
+    { key: 'Mod-h', run: (view) => openFind(view, 'replace') },
+  ]),
+)
 
 export function Editor() {
   const text = useStore((s) => s.text)
   const theme = useStore((s) => s.theme)
-  const setText = useStore((s) => s.setText)
+  const edit = useStore((s) => s.edit)
+  const commit = useStore((s) => s.commit)
   const [dragging, setDragging] = useState(false)
   const extensions = useMemo(
-    () => [json(), jsonLinter, lintGutter(), baseTheme, EditorView.lineWrapping, jsonHighlight],
+    () => [json(), jsonLinter, lintGutter(), baseTheme, EditorView.lineWrapping, jsonHighlight, search({ top: true }), undoKeys],
     [],
   )
+  useEffect(() => () => setEditor(null), [])
 
   return (
     <div
@@ -51,11 +79,17 @@ export function Editor() {
     >
       <CodeMirror
         value={text}
-        onChange={setText}
+        onChange={(value, update) => {
+          // Keystrokes join one undo step; a paste, Replace All or drop is a step of its own
+          const typing = update.transactions.every((tr) => !tr.docChanged || tr.isUserEvent('input.type') || tr.isUserEvent('delete'))
+          if (typing) edit(value)
+          else commit(value)
+        }}
+        onCreateEditor={setEditor}
         theme={theme === 'dark' ? navyTheme : 'light'}
         extensions={extensions}
         placeholder="Paste JSON here, drop a .json file, or press ⌘O"
-        basicSetup={{ foldGutter: true, highlightActiveLine: false, autocompletion: false }}
+        basicSetup={{ foldGutter: true, highlightActiveLine: false, autocompletion: false, history: false, historyKeymap: false }}
         height="100%"
       />
       {dragging && <div className="drop-hint">Drop your .json file</div>}

@@ -33,6 +33,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 8px; background: var(--accent); color: var(--accent-text); border: 1px solid var(--accent-line); font-weight: 600; font-size: 13px; }
 .badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 2px solid currentColor; }
+.feedback-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-weight: 500; font-size: 13px; }
+.feedback-btn:hover { border-color: var(--accent-line); }
+dialog.feedback { width: min(440px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); box-shadow: 0 20px 48px rgba(0,0,0,.45); }
+dialog.feedback::backdrop { background: rgba(2, 6, 14, .55); }
+.feedback form { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; }
+.feedback-head { display: flex; align-items: center; justify-content: space-between; }
+.feedback-head h2 { margin: 0; font-size: 16px; }
+.feedback-kind { margin-bottom: 0; }
+.feedback label { font-size: 13px; color: var(--muted); }
+.feedback textarea { resize: vertical; min-height: 110px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 14px; }
+.feedback textarea:focus { outline: 2px solid var(--accent-line); outline-offset: -1px; }
+.feedback small { color: var(--muted); font-size: 12px; }
+.feedback .btn:disabled { opacity: .5; cursor: default; }
 .icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; }
 
 /* Workspace */
