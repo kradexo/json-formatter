@@ -143,6 +143,33 @@ function kindForKey(key: string): string | null {
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/
 
+const EMAIL_RE = /^[\w.+-]+@([\w-]+\.[\w.]+)$/
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '')
+
+/** Makes one record's email and username belong to the person named in that record ("Neha Sharma" → neha.sharma@…). */
+function samePerson(o: Record<string, unknown>): Record<string, unknown> {
+  let first = ''
+  let last = ''
+  for (const [k, v] of Object.entries(o)) {
+    if (typeof v !== 'string') continue
+    const kind = kindForKey(k)
+    if (kind === 'name' && /^\p{L}+( \p{L}+)+$/u.test(v)) {
+      first = v.split(' ')[0]
+      last = v.split(' ').slice(1).join('')
+    } else if (kind === 'firstname') first = v
+    else if (kind === 'lastname') last = v
+  }
+  if (!first) return o
+  for (const [k, v] of Object.entries(o)) {
+    if (typeof v !== 'string') continue
+    const kind = kindForKey(k)
+    const mail = EMAIL_RE.exec(v)
+    if (kind === 'email' && mail) o[k] = `${slug(first)}${last ? '.' + slug(last) : ''}@${mail[1]}`
+    else if (kind === 'username' && /^[a-z]+\d*$/.test(v)) o[k] = slug(first) + (/\d+$/.exec(v)?.[0] ?? '')
+  }
+  return o
+}
+
 /** A new value of the same type and look as the example, chosen from the key name when it helps. */
 function like(example: unknown, key: string, r: Rng, index: number): unknown {
   if (example === null) return null
@@ -151,7 +178,7 @@ function like(example: unknown, key: string, r: Rng, index: number): unknown {
     const n = Math.max(1, example.length + int(r, -1, 1))
     return Array.from({ length: n }, (_, i) => like(example[i % example.length], key, r, i))
   }
-  if (isObj(example)) return Object.fromEntries(Object.entries(example).map(([k, v]) => [k, like(v, k, r, index)]))
+  if (isObj(example)) return samePerson(Object.fromEntries(Object.entries(example).map(([k, v]) => [k, like(v, k, r, index)])))
   if (typeof example === 'boolean') return r() < 0.5
   const kind = kindForKey(key)
   if (typeof example === 'number' || isBig(example)) {
@@ -200,7 +227,7 @@ export function fromTemplate(template: unknown, count: number, seed = 1): { data
       if (!t.length) return []
       return Array.from({ length: int(r, 1, 4) }, (_, i) => fill(t[i % t.length], i))
     }
-    if (isObj(t)) return Object.fromEntries(Object.entries(t).map(([k, v]) => [k, fill(v, index)]))
+    if (isObj(t)) return samePerson(Object.fromEntries(Object.entries(t).map(([k, v]) => [k, fill(v, index)])))
     if (typeof t !== 'string') return t // numbers, booleans and null are kept as fixed values
     if (t.includes('|')) return pick(r, t.split('|').map((s) => s.trim()))
     const [rawKind, arg] = t.split(':', 2)

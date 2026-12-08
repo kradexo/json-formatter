@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 
+/** The tools (Convert, Diff, Query…) sit in the Tools menu next to the view tabs. */
+async function openTool(page: Page, name: string) {
+  await page.locator('.tools-tab').click()
+  await page.getByRole('menuitem', { name }).click()
+}
+
 async function typeInto(page: Page, editor: ReturnType<Page['locator']>, text: string) {
   await editor.locator('.cm-content').click()
   await page.keyboard.press('ControlOrMeta+a')
@@ -46,7 +52,7 @@ test('tree view shows an error message for invalid JSON', async ({ page }) => {
 })
 
 test('diff lists added, removed and changed values', async ({ page }) => {
-  await page.getByRole('tab', { name: 'Diff' }).click()
+  await openTool(page, 'Diff')
   await typeInto(page, page.getByTestId('diff-left'), '{"a":1,"b":2,"c":{"d":3}}')
   await typeInto(page, page.getByTestId('diff-right'), '{"a":1,"c":{"d":4},"e":5}')
   const out = page.getByTestId('diff-out')
@@ -57,7 +63,7 @@ test('diff lists added, removed and changed values', async ({ page }) => {
 })
 
 test('diff says when documents are the same', async ({ page }) => {
-  await page.getByRole('tab', { name: 'Diff' }).click()
+  await openTool(page, 'Diff')
   await typeInto(page, page.getByTestId('diff-left'), '{"a":1,"b":2}')
   await typeInto(page, page.getByTestId('diff-right'), '{"b":2,"a":1}')
   await expect(page.getByTestId('diff-out')).toHaveText('✓ No differences')
@@ -65,7 +71,7 @@ test('diff says when documents are the same', async ({ page }) => {
 
 test('convert shows YAML, CSV and XML and exports the right file', async ({ page }) => {
   await page.getByRole('button', { name: 'Sample' }).click()
-  await page.getByRole('tab', { name: 'Convert' }).click()
+  await openTool(page, 'Convert')
   const out = page.getByTestId('convert-out')
   await expect(out).toContainText('name: Ravi Kumar')
 

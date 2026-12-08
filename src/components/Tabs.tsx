@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadFromUrl, readFileInto } from '../actions'
 import { CONVERTERS, useConverted } from '../hooks'
 import { copyText, downloadText } from '../lib/files'
@@ -6,18 +6,83 @@ import { beautify } from '../lib/format'
 import { SAMPLE } from '../lib/sample'
 import { useStore, type View } from '../store'
 
+// Four ways to look at the JSON stay in view; the tools that do something with it sit in one menu.
 const TABS: { id: View; label: string }[] = [
   { id: 'raw', label: 'Raw' },
   { id: 'tree', label: 'Tree' },
   { id: 'table', label: 'Table' },
   { id: 'graph', label: 'Graph' },
-  { id: 'query', label: 'Query' },
-  { id: 'diff', label: 'Diff' },
-  { id: 'convert', label: 'Convert' },
-  { id: 'schema', label: 'Schema' },
-  { id: 'jwt', label: 'JWT' },
-  { id: 'generate', label: 'Generate' },
 ]
+const TOOLS: { id: View; label: string; hint: string }[] = [
+  { id: 'convert', label: 'Convert', hint: 'To YAML, CSV, XML or TypeScript' },
+  { id: 'diff', label: 'Diff', hint: 'Compare two JSON documents' },
+  { id: 'query', label: 'Query', hint: 'Pick values with JSONPath' },
+  { id: 'schema', label: 'Schema', hint: 'Make or check a JSON Schema' },
+  { id: 'jwt', label: 'JWT', hint: 'Decode a token' },
+  { id: 'generate', label: 'Generate', hint: 'Make dummy test data' },
+]
+
+/** Closes a popup on an outside click or Escape. */
+function useDismiss(open: boolean, ref: React.RefObject<HTMLElement | null>, close: () => void) {
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => ref.current?.contains(e.target as Node) || close()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open, ref, close])
+}
+
+function ToolsMenu({ view, setView }: { view: View; setView: (v: View) => void }) {
+  const [open, setOpen] = useState(false)
+  const [pos, setPos] = useState({ top: 0, left: 0 })
+  const ref = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => setOpen(false), [])
+  useDismiss(open, ref, close)
+  const active = TOOLS.find((t) => t.id === view)
+
+  return (
+    <div className="menu-wrap" ref={ref}>
+      <button
+        role="tab"
+        className="tab tools-tab"
+        aria-selected={!!active}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect()
+          setPos({ top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - 308)) })
+          setOpen(!open)
+        }}
+      >
+        {active ? active.label : 'Tools'} <span className="caret">▾</span>
+      </button>
+      {open && (
+        <div className="menu tools-menu" role="menu" aria-label="Tools" style={pos}>
+          {TOOLS.map((t) => (
+            <button
+              key={t.id}
+              role="menuitem"
+              className="tool-item"
+              aria-current={view === t.id}
+              onClick={() => {
+                setOpen(false)
+                setView(t.id)
+              }}
+            >
+              <b>{t.label}</b>
+              <span>{t.hint}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 // Keyboard undo outside the code editors, which keep their own undo for typing
 const inEditable = (el: EventTarget | null) =>
@@ -29,18 +94,8 @@ function ImportMenu({ onFile }: { onFile: () => void }) {
   // Fixed position: the tab row scrolls sideways and would clip an absolutely placed menu
   const [pos, setPos] = useState({ top: 0, right: 0 })
   const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const close = (e: MouseEvent) => ref.current?.contains(e.target as Node) || setOpen(false)
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', close)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('mousedown', close)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [open])
+  const close = useCallback(() => setOpen(false), [])
+  useDismiss(open, ref, close)
 
   return (
     <div className="menu-wrap" ref={ref}>
@@ -168,6 +223,7 @@ export function Tabs() {
           {t.label}
         </button>
       ))}
+      <ToolsMenu view={view} setView={setView} />
       <div className="spacer" />
       <button className="tab-act icon" onClick={() => useStore.getState().undo()} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl Z)">
         ↶

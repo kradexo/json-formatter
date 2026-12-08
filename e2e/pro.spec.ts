@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 
+/** The tools (Convert, Diff, Query…) sit in the Tools menu next to the view tabs. */
+async function openTool(page: Page, name: string) {
+  await page.locator('.tools-tab').click()
+  await page.getByRole('menuitem', { name }).click()
+}
+
 async function typeJson(page: Page, text: string) {
   await page.locator('.cm-content').first().click()
   await page.keyboard.press('ControlOrMeta+a')
@@ -78,14 +84,14 @@ test('table sorts and filters rows', async ({ page }) => {
 
 test('query runs JSONPath with filters', async ({ page }) => {
   await page.getByRole('button', { name: 'Sample' }).click()
-  await page.getByRole('tab', { name: 'Query' }).click()
+  await openTool(page, 'Query')
   await page.getByLabel('JSONPath query').fill('$.trips[?(@.fare > 200)].id')
   await expect(page.getByTestId('query-count')).toHaveText('2 results')
   await expect(page.getByTestId('query-out')).toContainText('"T-903"')
 })
 
 test('JWT tab decodes a token and shows its expiry', async ({ page }) => {
-  await page.getByRole('tab', { name: 'JWT' }).click()
+  await openTool(page, 'JWT')
   await page.getByRole('button', { name: 'Try a sample token' }).click()
   const out = page.getByTestId('jwt-out')
   await expect(out).toContainText('"alg": "HS256"')
@@ -96,17 +102,17 @@ test('JWT tab decodes a token and shows its expiry', async ({ page }) => {
 
 test('schema: generate from data, then catch a wrong type', async ({ page }) => {
   await page.getByRole('button', { name: 'Sample' }).click()
-  await page.getByRole('tab', { name: 'Convert' }).click()
+  await openTool(page, 'Convert')
   await page.getByRole('button', { name: 'Schema', exact: true }).click()
   await expect(page.getByTestId('convert-out')).toContainText('"$schema": "https://json-schema.org/draft/2020-12/schema"')
 
-  await page.getByRole('tab', { name: 'Schema' }).click()
+  await openTool(page, 'Schema')
   await page.getByRole('button', { name: 'Generate from data' }).click()
   await expect(page.getByTestId('schema-out')).toContainText('The JSON matches the schema')
 
   await page.getByRole('tab', { name: 'Raw' }).click()
   await typeJson(page, '{"driver":{"id":"x"}}')
-  await page.getByRole('tab', { name: 'Schema' }).click()
+  await openTool(page, 'Schema')
   await expect(page.getByTestId('schema-out')).toContainText('$.driver.id')
   await expect(page.getByTestId('schema-out')).toContainText('must be integer')
 })

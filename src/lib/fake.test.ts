@@ -53,3 +53,13 @@ describe('fromTemplate', () => {
     expect(unknown).toEqual(['pokemon'])
   })
 })
+
+describe('one person per record', () => {
+  it('builds the email from the name in the same record', () => {
+    const { data } = fromTemplate({ name: 'name', email: 'email' }, 20, 3)
+    for (const r of data as { name: string; email: string }[]) {
+      const [first, last] = r.name.toLowerCase().split(' ')
+      expect(r.email.startsWith(`${first}.${last}@`)).toBe(true)
+    }
+  })
+})

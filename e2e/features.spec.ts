@@ -1,4 +1,10 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+/** The tools (Convert, Diff, Query…) sit in the Tools menu next to the view tabs. */
+async function openTool(page: Page, name: string) {
+  await page.locator('.tools-tab').click()
+  await page.getByRole('menuitem', { name }).click()
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -34,7 +40,7 @@ test('tree search filters rows and copies a path', async ({ page, context }) => 
 
 test('converts to TypeScript interfaces', async ({ page }) => {
   await page.getByRole('button', { name: 'Sample' }).click()
-  await page.getByRole('tab', { name: 'Convert' }).click()
+  await openTool(page, 'Convert')
   await page.getByRole('button', { name: 'TS', exact: true }).click()
   const out = page.getByTestId('convert-out')
   await expect(out).toContainText('export interface Root {')
