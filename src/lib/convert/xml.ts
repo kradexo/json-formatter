@@ -1,3 +1,5 @@
+import { isObj, scalarText } from '../json'
+
 function escapeXml(s: string) {
   return s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]!)
 }
@@ -12,14 +14,14 @@ export function tagName(key: string): string {
 function node(value: unknown, tag: string, depth: number): string {
   const pad = '  '.repeat(depth)
   if (Array.isArray(value)) return value.map((v) => node(v, tag, depth)).join('\n')
-  if (value && typeof value === 'object') {
+  if (isObj(value)) {
     const entries = Object.entries(value)
     if (!entries.length) return `${pad}<${tag}/>`
     const inner = entries.map(([k, v]) => node(v, tagName(k), depth + 1)).join('\n')
     return `${pad}<${tag}>\n${inner}\n${pad}</${tag}>`
   }
   if (value === null) return `${pad}<${tag}/>`
-  return `${pad}<${tag}>${escapeXml(String(value))}</${tag}>`
+  return `${pad}<${tag}>${escapeXml(scalarText(value))}</${tag}>`
 }
 
 export function toXml(value: unknown, root = 'root'): string {

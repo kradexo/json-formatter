@@ -59,7 +59,7 @@ export function SidePanel() {
     if (st.parsed.kind === 'empty') return opts?.quiet || st.showToast('Nothing to format yet')
     if (st.parsed.kind === 'error') return opts?.quiet || st.showToast('Invalid JSON — fix the error first')
     const sk = opts?.sortKeys ?? st.sortKeys
-    st.setText(action === 'beautify' ? beautify(st.parsed.value, opts?.indent ?? st.indent, sk) : minify(st.parsed.value, sk))
+    st.commit(action === 'beautify' ? beautify(st.parsed.value, opts?.indent ?? st.indent, sk) : minify(st.parsed.value, sk))
     if (!opts?.quiet) st.showToast(action === 'beautify' ? 'Beautified' : 'Minified')
   }
 
@@ -69,14 +69,14 @@ export function SidePanel() {
     if (st.parsed.kind === 'ok') return st.showToast('Already valid JSON')
     const r = repair(st.text)
     if (!r.ok) return st.showToast('Could not repair this input')
-    st.setText(beautify(r.value, st.indent, st.sortKeys))
+    st.commit(beautify(r.value, st.indent, st.sortKeys))
     st.showToast('Repaired')
   }
 
   const stringifyText = () => {
     const st = useStore.getState()
     if (st.parsed.kind !== 'ok') return st.showToast(st.parsed.kind === 'empty' ? 'Nothing to stringify' : 'Invalid JSON — try Repair')
-    st.setText(stringify(st.parsed.value))
+    st.commit(stringify(st.parsed.value))
     st.showToast('Stringified')
   }
 
@@ -93,7 +93,7 @@ export function SidePanel() {
 
   return (
     <aside className="side">
-      {view !== 'diff' && (
+      {view !== 'diff' && view !== 'jwt' && (
         <div className="section">
           <h3>Document</h3>
           <DocumentStats />
@@ -132,6 +132,12 @@ export function SidePanel() {
       )}
       {view === 'convert' && <ConvertPanel />}
       {view === 'diff' && <DiffPanel />}
+      {view === 'jwt' && (
+        <div className="section">
+          <h3>JWT decoder</h3>
+          <p className="side-note">Paste a token to read its header, payload and expiry. Decoding happens in this browser. The signature is not verified.</p>
+        </div>
+      )}
     </aside>
   )
 }
@@ -146,7 +152,7 @@ function ConvertPanel() {
   return (
     <div className="section">
       <h3>Convert to</h3>
-      <div className="seg">
+      <div className="seg seg-convert">
         {(Object.keys(CONVERTERS) as ConvertFormat[]).map((f) => (
           <button key={f} aria-pressed={format === f} onClick={() => setFormat(f)}>
             {CONVERTERS[f].label}

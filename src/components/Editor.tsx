@@ -4,6 +4,7 @@ import CodeMirror, { EditorView } from '@uiw/react-codemirror'
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { readFileInto } from '../actions'
+import { jsonHighlight, navyTheme } from '../lib/lightTheme'
 
 const jsonLinter = linter(
   (view): Diagnostic[] => {
@@ -28,7 +29,10 @@ export function Editor() {
   const theme = useStore((s) => s.theme)
   const setText = useStore((s) => s.setText)
   const [dragging, setDragging] = useState(false)
-  const extensions = useMemo(() => [json(), jsonLinter, lintGutter(), baseTheme, EditorView.lineWrapping], [])
+  const extensions = useMemo(
+    () => [json(), jsonLinter, lintGutter(), baseTheme, EditorView.lineWrapping, jsonHighlight],
+    [],
+  )
 
   return (
     <div
@@ -48,7 +52,7 @@ export function Editor() {
       <CodeMirror
         value={text}
         onChange={setText}
-        theme={theme}
+        theme={theme === 'dark' ? navyTheme : 'light'}
         extensions={extensions}
         placeholder="Paste JSON here, drop a .json file, or press ⌘O"
         basicSetup={{ foldGutter: true, highlightActiveLine: false, autocompletion: false }}

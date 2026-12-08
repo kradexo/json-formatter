@@ -32,7 +32,7 @@ test('tree view expands and collapses', async ({ page }) => {
   const tree = page.getByTestId('tree')
   await expect(tree).toContainText('driver')
   await expect(tree).toContainText('"Ravi Kumar"')
-  const trips = tree.getByRole('button', { name: /trips/ })
+  const trips = tree.getByRole('button', { name: /trips: \[/ })
   await expect(trips).toHaveAttribute('aria-expanded', 'true')
   await trips.click()
   await expect(trips).toHaveAttribute('aria-expanded', 'false')

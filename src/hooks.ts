@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { toCsv } from './lib/convert/csv'
 import { toXml } from './lib/convert/xml'
+import { toJsonSchema } from './lib/convert/schema'
+import { toTypeScript } from './lib/convert/typescript'
 import { toYaml } from './lib/convert/yaml'
 import { diffJson } from './lib/diff'
 import { parseJson } from './lib/validate'
@@ -10,6 +12,8 @@ export const CONVERTERS: Record<ConvertFormat, { label: string; ext: string; mim
   yaml: { label: 'YAML', ext: 'yaml', mime: 'text/yaml', run: toYaml },
   csv: { label: 'CSV', ext: 'csv', mime: 'text/csv', run: toCsv },
   xml: { label: 'XML', ext: 'xml', mime: 'application/xml', run: toXml },
+  ts: { label: 'TS', ext: 'ts', mime: 'text/plain', run: (v) => toTypeScript(v) },
+  schema: { label: 'Schema', ext: 'schema.json', mime: 'application/schema+json', run: toJsonSchema },
 }
 
 export function useDiff() {

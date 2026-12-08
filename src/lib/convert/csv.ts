@@ -1,12 +1,13 @@
 type Row = Record<string, unknown>
 
-const isObject = (v: unknown): v is Row => !!v && typeof v === 'object' && !Array.isArray(v)
+import { stringify as exact } from 'lossless-json'
+import { isObj as isObject } from '../json'
 
-function flatten(obj: Row, prefix = '', out: Row = {}): Row {
+export function flatten(obj: Row, prefix = '', out: Row = {}): Row {
   for (const [k, v] of Object.entries(obj)) {
     const key = prefix ? `${prefix}.${k}` : k
     if (isObject(v)) flatten(v, key, out)
-    else out[key] = Array.isArray(v) ? JSON.stringify(v) : v
+    else out[key] = Array.isArray(v) ? exact(v) : v
   }
   return out
 }
