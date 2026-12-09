@@ -1,0 +1,9 @@
+# Cloudflare Pages: extra response headers
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Built files have a hash in their name, so they can be cached for a year
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

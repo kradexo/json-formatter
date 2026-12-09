@@ -5,7 +5,9 @@ import { defineConfig, type Plugin } from 'vite'
 import { TOOLS, toolPath } from './src/lib/tools.ts'
 
 // The site's address, for canonical links and the sitemap. Set SITE_URL when building for the live domain.
-const SITE_URL = (process.env.SITE_URL ?? '').replace(/\/+$/, '')
+// On Cloudflare Pages the main branch is the live site; builds of other branches get no canonical link or sitemap.
+const LIVE_URL = 'https://jsonformatter.kradexo.com'
+const SITE_URL = (process.env.SITE_URL ?? (process.env.CF_PAGES_BRANCH === 'main' ? LIVE_URL : '')).replace(/\/+$/, '')
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
