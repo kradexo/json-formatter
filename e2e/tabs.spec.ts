@@ -80,7 +80,8 @@ test('convert shows YAML, CSV and XML and exports the right file', async ({ page
   await expect(out).toContainText('<name>Ravi Kumar</name>')
 
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: /Export/ }).click()
+  await page.getByRole('button', { name: 'Actions' }).click()
+  await page.getByRole('menuitem', { name: 'Export as a file' }).click()
   expect((await download).suggestedFilename()).toBe('data.xml')
 })
 

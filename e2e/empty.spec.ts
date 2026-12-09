@@ -77,6 +77,7 @@ test('dropping a file onto existing JSON replaces it in one undo step', async ({
 
 test('Clear brings the drop zone back', async ({ page }) => {
   await page.getByRole('button', { name: 'Try an example' }).click()
-  await page.getByRole('button', { name: 'Clear' }).click()
+  await page.getByRole('button', { name: 'Actions' }).click()
+  await page.getByRole('menuitem', { name: 'Clear' }).click()
   await expect(page.getByTestId('empty-state')).toBeVisible()
 })

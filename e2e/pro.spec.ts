@@ -28,8 +28,9 @@ test('an error shows a fix hint', async ({ page }) => {
 test('loads JSON from a URL and undo brings the old text back', async ({ page }) => {
   await page.route('https://api.example.test/data.json', (r) => r.fulfill({ body: '{"fromUrl": true}', headers: { 'access-control-allow-origin': '*' } }))
   await typeJson(page, '{"before": 1}')
-  await page.getByRole('button', { name: 'Import' }).click()
-  await page.getByLabel('Or load from a URL').fill('https://api.example.test/data.json')
+  await page.getByRole('button', { name: 'Actions' }).click()
+  await page.getByRole('menuitem', { name: 'Load from a URL' }).click()
+  await page.getByLabel('Address of a .json file').fill('https://api.example.test/data.json')
   await page.getByRole('button', { name: 'Load' }).click()
   await expect(page.locator('.cm-content')).toHaveText('{"fromUrl": true}')
   await page.getByRole('button', { name: 'Undo' }).click()

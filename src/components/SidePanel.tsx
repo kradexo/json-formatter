@@ -141,7 +141,8 @@ export function SidePanel() {
         </div>
       )}
       {view === 'raw' && (
-        <div className="section">
+        <>
+        <div className="section opt">
           <h3>Formatting</h3>
           <div className="label">Indentation</div>
           <div className="seg">
@@ -155,21 +156,24 @@ export function SidePanel() {
             Sort keys alphabetically
             <button className="switch" role="switch" aria-checked={sortKeys} aria-label="Sort keys" onClick={toggleSort} />
           </div>
-          <div className="grid2">
-            <button className="btn primary" onClick={() => run('beautify')}>
-              ≡ Beautify
-            </button>
-            <button className="btn" onClick={() => run('minify')}>
-              ⇲ Minify
-            </button>
-            <button className="btn" onClick={repairText}>
-              ✚ Repair
-            </button>
-            <button className="btn" onClick={stringifyText} title={stringified ? 'Turn the escaped string back into JSON' : 'Turn the JSON into one escaped string'}>
-              {stringified ? '{ } Parse string' : '" " Stringify'}
-            </button>
-          </div>
         </div>
+        <div className="section act">
+        <div className="grid2 raw-actions">
+          <button className="btn primary" onClick={() => run('beautify')}>
+            ≡ Beautify
+          </button>
+          <button className="btn" onClick={() => run('minify')}>
+            ⇲ Minify
+          </button>
+          <button className="btn" onClick={repairText}>
+            ✚ Repair
+          </button>
+          <button className="btn" onClick={stringifyText} title={stringified ? 'Turn the escaped string back into JSON' : 'Turn the JSON into one escaped string'}>
+            {stringified ? '{ } Parse string' : '" " Stringify'}
+          </button>
+        </div>
+        </div>
+        </>
       )}
       {view === 'convert' && <ConvertPanel />}
       {view === 'diff' && <DiffPanel />}
@@ -202,7 +206,7 @@ function ConvertPanel() {
   const conv = CONVERTERS[format]
 
   return (
-    <div className="section">
+    <div className="section act">
       <h3>Convert to</h3>
       <div className="seg seg-convert">
         {(Object.keys(CONVERTERS) as ConvertFormat[]).map((f) => (

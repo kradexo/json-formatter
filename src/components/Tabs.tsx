@@ -3,6 +3,7 @@ import { loadFromUrl, modKey, readFileInto } from '../actions'
 import { CONVERTERS, useConverted } from '../hooks'
 import { copyText, downloadText } from '../lib/files'
 import { requestFind } from '../lib/editorRef'
+import { Icon } from './Icons'
 import { useStore, type View } from '../store'
 
 // Ways to look at the JSON, then tools that do something with it, shown as two groups.
@@ -40,65 +41,83 @@ function useDismiss(open: boolean, ref: React.RefObject<HTMLElement | null>, clo
 const inEditable = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || !!el.closest('.cm-editor, input, textarea'))
 
-function ImportMenu({ onFile }: { onFile: () => void }) {
+/** One "Actions" menu for the file things: open, load from a URL, export and clear. */
+function ActionsMenu({ onFile, onExport, onClear }: { onFile: () => void; onExport: () => void; onClear: () => void }) {
   const [open, setOpen] = useState(false)
+  const [urlOpen, setUrlOpen] = useState(false)
   const [url, setUrl] = useState('')
   // Fixed position: the tab row scrolls sideways and would clip an absolutely placed menu
   const [pos, setPos] = useState({ top: 0, right: 0 })
   const ref = useRef<HTMLDivElement>(null)
-  const close = useCallback(() => setOpen(false), [])
+  const close = useCallback(() => {
+    setOpen(false)
+    setUrlOpen(false)
+  }, [])
   useDismiss(open, ref, close)
+  const run = (fn: () => void) => () => {
+    close()
+    fn()
+  }
 
   return (
     <div className="menu-wrap" ref={ref}>
       <button
-        className="tab-act"
+        className="tab-act actions-btn"
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect()
           setPos({ top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) })
           setOpen(!open)
+          setUrlOpen(false)
         }}
-        aria-label="Import" title="Import"
+        aria-label="Actions"
+        title="Open, export, clear"
+        aria-haspopup="menu"
         aria-expanded={open}
       >
-        ⤒ <span className="hide-md">Import</span>
+        Actions <Icon name="chevron" size={14} />
       </button>
       {open && (
-        <div className="menu" role="dialog" aria-label="Import JSON" style={pos}>
-          <button
-            className="btn"
-            onClick={() => {
-              setOpen(false)
-              onFile()
-            }}
-          >
-            📄 Choose a file <kbd>{modKey}O</kbd>
+        <div className="menu" role="menu" aria-label="Actions" style={pos}>
+          <button className="menu-item" role="menuitem" onClick={run(onFile)}>
+            <Icon name="upload" /> Open a file <kbd>{modKey}O</kbd>
           </button>
-          <form
-            className="url-form"
-            onSubmit={(e) => {
-              e.preventDefault()
-              setOpen(false)
-              loadFromUrl(url)
-            }}
-          >
-            <label htmlFor="url-input">Or load from a URL</label>
-            <div className="url-row">
-              <input
-                id="url-input"
-                type="url"
-                required
-                placeholder="https://api.example.com/data.json"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                autoFocus
-              />
-              <button className="btn primary" type="submit">
-                Load
-              </button>
-            </div>
-            <small>Your browser fetches it directly. The site must allow cross-site requests (CORS).</small>
-          </form>
+          <button className="menu-item" role="menuitem" aria-expanded={urlOpen} onClick={() => setUrlOpen(!urlOpen)}>
+            <Icon name="link" /> Load from a URL
+          </button>
+          {urlOpen && (
+            <form
+              className="url-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                close()
+                loadFromUrl(url)
+              }}
+            >
+              <label htmlFor="url-input">Address of a .json file</label>
+              <div className="url-row">
+                <input
+                  id="url-input"
+                  type="url"
+                  required
+                  placeholder="https://api.example.com/data.json"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  autoFocus
+                />
+                <button className="btn primary" type="submit">
+                  Load
+                </button>
+              </div>
+              <small>Your browser fetches it directly. The site must allow cross-site requests (CORS).</small>
+            </form>
+          )}
+          <button className="menu-item" role="menuitem" onClick={run(onExport)}>
+            <Icon name="download" /> Export as a file
+          </button>
+          <hr className="menu-sep" />
+          <button className="menu-item danger" role="menuitem" onClick={run(onClear)}>
+            <Icon name="trash" /> Clear
+          </button>
         </div>
       )}
     </div>
@@ -192,33 +211,29 @@ export function Tabs() {
         ))}
       </div>
       <div className="spacer" />
-      <button className="tab-act icon" onClick={() => useStore.getState().undo()} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl Z)">
-        ↶
-      </button>
-      <button className="tab-act icon" onClick={() => useStore.getState().redo()} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl Y)">
-        ↷
-      </button>
-      <button
-        className="tab-act"
-        onClick={() => {
-          if (view !== 'raw') setView('raw')
-          requestFind()
-        }}
-        aria-label="Find"
-        title="Find and replace (Ctrl F, Ctrl H)"
-      >
-        ⌕ <span className="hide-md">Find</span>
-      </button>
-      <ImportMenu onFile={() => fileRef.current?.click()} />
-      <button className="tab-act" onClick={exportFile} aria-label="Export" title="Export">
-        ⤓ <span className="hide-md">Export</span>
-      </button>
-      <button className="tab-act" onClick={copy} aria-label="Copy">
-        ⧉ <span className="hide-sm">Copy</span>
-      </button>
-      <button className="tab-act" onClick={clear} aria-label="Clear" title="Clear">
-        ✕ <span className="hide-md">Clear</span>
-      </button>
+      <div className="tab-tools">
+        <button className="tab-act icon" onClick={() => useStore.getState().undo()} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl Z)">
+          <Icon name="undo" />
+        </button>
+        <button className="tab-act icon" onClick={() => useStore.getState().redo()} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl Y)">
+          <Icon name="redo" />
+        </button>
+        <button
+          className="tab-act icon"
+          onClick={() => {
+            if (view !== 'raw') setView('raw')
+            requestFind()
+          }}
+          aria-label="Find"
+          title="Find and replace (Ctrl F, Ctrl H)"
+        >
+          <Icon name="search" />
+        </button>
+        <button className="tab-act" onClick={copy} aria-label="Copy" title="Copy">
+          <Icon name="copy" /> Copy
+        </button>
+        <ActionsMenu onFile={() => fileRef.current?.click()} onExport={exportFile} onClear={clear} />
+      </div>
       <input
         ref={fileRef}
         type="file"
