@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Editor } from './components/Editor'
 import { TreeView } from './components/TreeView'
 import { Faq } from './components/Faq'
 import { Header } from './components/Header'
+import { Icon } from './components/Icons'
 import { SidePanel } from './components/SidePanel'
 import { StatusBar } from './components/StatusBar'
 import { Tabs } from './components/Tabs'
@@ -24,6 +25,15 @@ const GenerateView = lazy(() => import('./components/GenerateView'))
 export default function App() {
   const view = useStore((s) => s.view)
   const theme = useStore((s) => s.theme)
+  // Phone only: the editor / tree / graph box can fill the whole screen
+  const [expanded, setExpanded] = useState(false)
+
+  useEffect(() => {
+    if (!expanded) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setExpanded(false)
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [expanded])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -63,6 +73,12 @@ export default function App() {
       <div className="workspace">
         <div className="main">
           <Tabs />
+          <div className={expanded ? 'view-wrap expanded' : 'view-wrap'}>
+          <div className="view-bar">
+            <button className="tab-act" onClick={() => setExpanded(!expanded)} aria-pressed={expanded} aria-label={expanded ? 'Close full screen' : 'Expand to full screen'}>
+              <Icon name={expanded ? 'shrink' : 'expand'} size={16} /> {expanded ? 'Close' : 'Expand'}
+            </button>
+          </div>
           <div className="view">
             {view === 'raw' && <Editor />}
             {view === 'tree' && <TreeView />}
@@ -76,6 +92,7 @@ export default function App() {
               {view === 'jwt' && <JwtView />}
               {view === 'generate' && <GenerateView />}
             </Suspense>
+          </div>
           </div>
         </div>
         <SidePanel />

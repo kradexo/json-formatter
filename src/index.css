@@ -77,6 +77,8 @@ dialog.feedback::backdrop { background: rgba(2, 6, 14, .55); }
 .url-row input, .input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
 .url-row input:focus, .input:focus { outline: 2px solid var(--accent-line); outline-offset: -1px; }
 .view { flex: 1; min-height: 0; display: flex; }
+.view-wrap { display: contents; }
+.view-bar { display: none; }
 .empty { flex: 1; display: grid; place-items: center; color: var(--muted); text-align: center; padding: 30px; }
 
 /* Editor */
@@ -275,7 +277,13 @@ a.logo-mark { text-decoration: none; }
   .side { display: contents; }
   .main { display: contents; }
   .tabs { order: 1; }
-  .view { order: 3; flex: none; height: 62vh; min-height: 340px; border-bottom: 1px solid var(--line); }
+  .view-wrap { order: 3; display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
+  .view-bar { display: flex; justify-content: flex-end; padding: 2px 6px; border-bottom: 1px solid var(--line); }
+  .view-bar .tab-act { padding: 6px 10px; font-size: 13px; }
+  .view { flex: none; height: 62vh; min-height: 340px; }
+  .view-wrap.expanded { position: fixed; inset: 0; z-index: 40; background: var(--panel); border: 0; }
+  .view-wrap.expanded .view-bar { padding: 6px 8px; background: var(--bg); }
+  .view-wrap.expanded .view { flex: 1; height: auto; min-height: 0; }
   .side > .section { order: 4; }
   .side > .section.act { order: 2; padding: 10px 12px; border-top: 0; border-bottom: 1px solid var(--line); }
   .side > .section.act h3 { display: none; }

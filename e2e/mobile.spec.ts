@@ -30,3 +30,22 @@ test('on a phone, Convert shows its format buttons above the output', async ({ p
   const csv = page.getByRole('button', { name: 'CSV', exact: true })
   await expect(csv).toBeInViewport()
 })
+
+test('on a phone, the editor box expands to the full screen and closes again', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Try an example' }).click()
+  const box = page.locator('.view-wrap')
+  const before = await box.boundingBox()
+  await page.getByRole('button', { name: 'Expand to full screen' }).click()
+  const full = await box.boundingBox()
+  expect(full!.height).toBeGreaterThanOrEqual(800)
+  expect(full!.height).toBeGreaterThan(before!.height)
+  await page.getByRole('button', { name: 'Close full screen' }).click()
+  expect((await box.boundingBox())!.height).toBeLessThan(full!.height)
+})
+
+test('on a desktop the expand button is not shown', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Expand to full screen' })).toBeHidden()
+})
