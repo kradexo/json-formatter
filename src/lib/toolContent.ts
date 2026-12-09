@@ -85,6 +85,48 @@ export const HOWTO: Record<string, string[]> = {
     'Claims such as exp, iat and nbf are shown as dates, with a clear Expired or Valid label.',
     'The signature is not verified, and the token never leaves your browser.',
   ],
+  'json-beautifier': [
+    'Paste your JSON into the Raw tab, or press Import to open a .json file.',
+    'Choose the indent you want: 2 spaces, 4 spaces or Tab.',
+    'Press Beautify. Turn on Sort keys if you want every object in alphabetical order.',
+    'Press Copy, or Export to save the result as a file.',
+  ],
+  'json-minifier': [
+    'Paste your JSON into the Raw tab.',
+    'Press Minify to remove all spaces and line breaks.',
+    'The status bar shows the new size. Press Copy, or Export to save it.',
+    'Press Beautify any time to make it readable again.',
+  ],
+  'json-pretty-print': [
+    'Paste your JSON into the Raw tab, however messy it is.',
+    'Pick 2 spaces, 4 spaces or Tab for the indent.',
+    'Press Beautify. Switch on Sort keys to order the keys in every object.',
+    'Copy the result or save it with Export.',
+  ],
+  'json-escape': [
+    'Paste the JSON you want to put inside a string into the Raw tab.',
+    'Press Stringify. The whole JSON becomes one escaped string.',
+    'Copy it into your code, config or environment variable.',
+    'To go back, press Parse string.',
+  ],
+  'json-unescape': [
+    'Paste the escaped string, for example from a log, into the Raw tab. Keep the quotes around it.',
+    'Press Parse string. The backslash sequences turn back into real JSON.',
+    'Press Beautify to indent it.',
+    'If the status bar shows an error, check the text is a complete JSON string, then try Repair.',
+  ],
+  'json-to-excel': [
+    'Paste a JSON array of objects into Raw and open the Convert tab.',
+    'Choose CSV. Nested keys become columns such as address.city.',
+    'Press Export to save a .csv file.',
+    'Open the file in Excel, or use Data, From Text/CSV to import it.',
+  ],
+  'json-compare': [
+    'Open the Compare tab.',
+    'Paste the original JSON on the left and the changed JSON on the right.',
+    'Every added, removed and changed value is listed with its path. Key order is ignored.',
+    'Use it to check an API change, a config update or a test fixture.',
+  ],
   'dummy-json-generator': [
     'Open the Generate tab.',
     'Choose "Like my JSON" to copy the shape of the JSON you pasted, or use a template to describe each field.',

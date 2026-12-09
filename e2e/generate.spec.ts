@@ -37,3 +37,18 @@ test('a tool page opens its tool, and switching tabs moves the address', async (
   await openTool(page, 'JWT')
   await expect(page).toHaveURL(/\/jwt-decoder\/$/)
 })
+
+test('the keyword pages open the right tab with their own heading and title', async ({ page }) => {
+  const pages: [string, string, RegExp, string][] = [
+    ['/json-beautifier/', 'Beautify JSON with one click', /JSON Beautifier/, 'Raw'],
+    ['/json-unescape/', 'Unescape a JSON string', /JSON Unescape/, 'Raw'],
+    ['/json-to-excel/', 'Convert JSON to Excel (CSV)', /JSON to Excel/, 'Convert'],
+    ['/json-compare/', 'Compare two JSON files', /JSON Compare/, 'Compare'],
+  ]
+  for (const [path, h1, title, tab] of pages) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(h1)
+    await expect(page).toHaveTitle(title)
+    await expect(page.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true')
+  }
+})
