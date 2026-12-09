@@ -50,7 +50,7 @@ test('tree view shows an error message for invalid JSON', async ({ page }) => {
 })
 
 test('diff lists added, removed and changed values', async ({ page }) => {
-  await openTool(page, 'Diff')
+  await openTool(page, 'Compare')
   await typeInto(page, page.getByTestId('diff-left'), '{"a":1,"b":2,"c":{"d":3}}')
   await typeInto(page, page.getByTestId('diff-right'), '{"a":1,"c":{"d":4},"e":5}')
   const out = page.getByTestId('diff-out')
@@ -61,7 +61,7 @@ test('diff lists added, removed and changed values', async ({ page }) => {
 })
 
 test('diff says when documents are the same', async ({ page }) => {
-  await openTool(page, 'Diff')
+  await openTool(page, 'Compare')
   await typeInto(page, page.getByTestId('diff-left'), '{"a":1,"b":2}')
   await typeInto(page, page.getByTestId('diff-right'), '{"b":2,"a":1}')
   await expect(page.getByTestId('diff-out')).toHaveText('✓ No differences')

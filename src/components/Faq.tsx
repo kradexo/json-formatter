@@ -22,7 +22,7 @@ const FAQ: [string, string][] = [
   ],
   [
     'Can I compare two JSON documents?',
-    'Yes. The Diff tab compares two documents by structure, so key order does not matter, and lists every added, removed and changed value with its path.',
+    'Yes. The Compare tab compares two documents by structure, so key order does not matter, and lists every added, removed and changed value with its path.',
   ],
   [
     'Which formats can I convert JSON to?',

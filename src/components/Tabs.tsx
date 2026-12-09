@@ -19,7 +19,7 @@ const TOOLS: { id: View; label: string; hint: string }[] = [
   { id: 'schema', label: 'Schema', hint: 'Make or check a JSON Schema' },
   { id: 'generate', label: 'Generate', hint: 'Make dummy test data' },
   { id: 'jwt', label: 'JWT', hint: 'Decode a token' },
-  { id: 'diff', label: 'Diff', hint: 'Compare two JSON documents' },
+  { id: 'diff', label: 'Compare', hint: 'Compare two JSON documents' },
 ]
 
 /** Closes a popup on an outside click or Escape. */
@@ -242,7 +242,7 @@ export function Tabs() {
         data-testid="file-input"
         onChange={(e) => {
           readFileInto(e.target.files?.[0])
-          // Diff, Schema and JWT have their own inputs, so show the imported file in Raw
+          // Compare, Schema and JWT have their own inputs, so show the imported file in Raw
           if (view === 'diff' || view === 'schema' || view === 'jwt' || view === 'generate') setView('raw')
           e.target.value = ''
         }}

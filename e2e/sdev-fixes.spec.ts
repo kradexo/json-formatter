@@ -28,10 +28,10 @@ test('a Tab indent shows 5 spaces wide', async ({ page }) => {
   expect(spaces).toBe(5)
 })
 
-test('tool tabs end with Generate, JWT, Diff', async ({ page }) => {
+test('tool tabs end with Generate, JWT, Compare', async ({ page }) => {
   const labels = await page.getByRole('tab').allInnerTexts()
   const g = labels.indexOf('Generate')
-  expect(labels.slice(g, g + 3)).toEqual(['Generate', 'JWT', 'Diff'])
+  expect(labels.slice(g, g + 3)).toEqual(['Generate', 'JWT', 'Compare'])
 })
 
 test('record count drops leading zeros and stops at 5000', async ({ page }) => {
@@ -79,9 +79,9 @@ test('Clear on the JWT tab clears only the token', async ({ page }) => {
   await expect(page.locator('.cm-content')).toContainText('Ravi Kumar')
 })
 
-test('Clear on the Diff tab clears only the Diff', async ({ page }) => {
+test('Clear on the Compare tab clears only the comparison', async ({ page }) => {
   await page.getByRole('button', { name: 'Try an example' }).click()
-  await page.getByRole('tab', { name: 'Diff' }).click()
+  await page.getByRole('tab', { name: 'Compare' }).click()
   await typeIn(page, page.getByTestId('diff-left'), '{"a":1}')
   await typeIn(page, page.getByTestId('diff-right'), '{"a":2}')
   await page.getByRole('button', { name: 'Actions' }).click()

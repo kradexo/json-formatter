@@ -39,7 +39,7 @@ export const HOWTO: Record<string, string[]> = {
     'Pick a suggestion or an example if you are not sure where to start, then copy the results.',
   ],
   'json-diff': [
-    'Open the Diff tab.',
+    'Open the Compare tab.',
     'Paste the original JSON on the left and the changed JSON on the right.',
     'Every added, removed and changed value is listed with its path. Key order is ignored.',
     'Use the list to check an API change, a config update or a test fixture.',
