@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 test('starts empty and validates sample data', async ({ page }) => {
   await expect(status(page)).toHaveText('Paste, type or open JSON')
-  await page.getByRole('button', { name: 'Sample' }).click()
+  await page.getByRole('button', { name: 'Try an example' }).click()
   await expect(status(page)).toHaveText('✓ Valid JSON')
   await expect(page.locator('.side')).toContainText('Object')
 })

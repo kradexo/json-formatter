@@ -22,7 +22,7 @@ test('last document comes back after reload, and Clear removes it', async ({ pag
 
 test('tree search filters rows and copies a path', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.getByRole('button', { name: 'Sample' }).click()
+  await page.getByRole('button', { name: 'Try an example' }).click()
   await page.getByRole('tab', { name: 'Tree' }).click()
   await page.getByLabel('Search tree').fill('T-902')
   const tree = page.getByTestId('tree')
@@ -37,7 +37,7 @@ test('tree search filters rows and copies a path', async ({ page, context }) => 
 })
 
 test('converts to TypeScript interfaces', async ({ page }) => {
-  await page.getByRole('button', { name: 'Sample' }).click()
+  await page.getByRole('button', { name: 'Try an example' }).click()
   await openTool(page, 'Convert')
   await page.getByRole('button', { name: 'TS', exact: true }).click()
   const out = page.getByTestId('convert-out')

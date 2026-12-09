@@ -31,7 +31,7 @@ test('stringify escapes the document', async ({ page }) => {
 })
 
 test('tree view expands and collapses', async ({ page }) => {
-  await page.getByRole('button', { name: 'Sample' }).click()
+  await page.getByRole('button', { name: 'Try an example' }).click()
   await page.getByRole('tab', { name: 'Tree' }).click()
   const tree = page.getByTestId('tree')
   await expect(tree).toContainText('driver')
@@ -68,7 +68,7 @@ test('diff says when documents are the same', async ({ page }) => {
 })
 
 test('convert shows YAML, CSV and XML and exports the right file', async ({ page }) => {
-  await page.getByRole('button', { name: 'Sample' }).click()
+  await page.getByRole('button', { name: 'Try an example' }).click()
   await openTool(page, 'Convert')
   const out = page.getByTestId('convert-out')
   await expect(out).toContainText('name: Ravi Kumar')

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { loadFromUrl, loadSample, modKey, readFileInto } from '../actions'
+import { loadFromUrl, modKey, readFileInto } from '../actions'
 import { CONVERTERS, useConverted } from '../hooks'
 import { copyText, downloadText } from '../lib/files'
 import { requestFind } from '../lib/editorRef'
@@ -208,9 +208,6 @@ export function Tabs() {
         title="Find and replace (Ctrl F, Ctrl H)"
       >
         ⌕ <span className="hide-md">Find</span>
-      </button>
-      <button className="tab-act" onClick={loadSample} aria-label="Sample" title="Sample">
-        ✦ <span className="hide-md">Sample</span>
       </button>
       <ImportMenu onFile={() => fileRef.current?.click()} />
       <button className="tab-act" onClick={exportFile} aria-label="Export" title="Export">

@@ -45,7 +45,7 @@ test('?url= opens a document on load', async ({ page }) => {
 })
 
 test('tree: edit a value, delete a key, undo', async ({ page }) => {
-  await page.getByRole('button', { name: 'Sample' }).click()
+  await page.getByRole('button', { name: 'Try an example' }).click()
   await page.getByRole('tab', { name: 'Tree' }).click()
   const tree = page.getByTestId('tree')
   await tree.getByText('"Ravi Kumar"').dblclick()
@@ -68,7 +68,7 @@ test('tree previews colours, links and dates', async ({ page }) => {
 })
 
 test('table sorts and filters rows', async ({ page }) => {
-  await page.getByRole('button', { name: 'Sample' }).click()
+  await page.getByRole('button', { name: 'Try an example' }).click()
   await page.getByRole('tab', { name: 'Table' }).click()
   const table = page.getByTestId('table')
   await expect(table.locator('tbody tr')).toHaveCount(3)
@@ -81,7 +81,7 @@ test('table sorts and filters rows', async ({ page }) => {
 })
 
 test('query runs JSONPath with filters', async ({ page }) => {
-  await page.getByRole('button', { name: 'Sample' }).click()
+  await page.getByRole('button', { name: 'Try an example' }).click()
   await openTool(page, 'Query')
   await page.getByLabel('JSONPath query').fill('$.trips[?(@.fare > 200)].id')
   await expect(page.getByTestId('query-count')).toHaveText('2 results')
@@ -99,7 +99,7 @@ test('JWT tab decodes a token and shows its expiry', async ({ page }) => {
 })
 
 test('schema: generate from data, then catch a wrong type', async ({ page }) => {
-  await page.getByRole('button', { name: 'Sample' }).click()
+  await page.getByRole('button', { name: 'Try an example' }).click()
   await openTool(page, 'Convert')
   await page.getByRole('button', { name: 'Schema', exact: true }).click()
   await expect(page.getByTestId('convert-out')).toContainText('"$schema": "https://json-schema.org/draft/2020-12/schema"')
@@ -116,7 +116,7 @@ test('schema: generate from data, then catch a wrong type', async ({ page }) => 
 })
 
 test('graph draws a box per object and closes on click', async ({ page }) => {
-  await page.getByRole('button', { name: 'Sample' }).click()
+  await page.getByRole('button', { name: 'Try an example' }).click()
   await page.getByRole('tab', { name: 'Graph' }).click()
   const graph = page.getByTestId('graph')
   await expect(graph.locator('.g-card')).toHaveCount(7)
