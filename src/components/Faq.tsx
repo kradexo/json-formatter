@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { useTool } from '../hooks'
-import { TOOLS, toolPath } from '../lib/tools'
+import { CONVERT_EXAMPLE, HOWTO } from '../lib/toolContent'
+import { TOOLS, toolPath, type Tool } from '../lib/tools'
 
 const FAQ: [string, string][] = [
   [
@@ -32,12 +34,50 @@ const FAQ: [string, string][] = [
   ],
 ]
 
+/** For the converter pages: the real converter run on a small example, so the output shown is always what the tool gives. */
+function ConvertExample({ tool }: { tool: Tool }) {
+  const [out, setOut] = useState('')
+  useEffect(() => {
+    let live = true
+    import('../lib/converters').then(({ RUN }) => {
+      if (live && tool.format) setOut(RUN[tool.format](JSON.parse(CONVERT_EXAMPLE)))
+    })
+    return () => {
+      live = false
+    }
+  }, [tool])
+  if (!out) return null
+  return (
+    <div className="faq-example">
+      <div>
+        <h3>Example input</h3>
+        <pre>{CONVERT_EXAMPLE}</pre>
+      </div>
+      <div>
+        <h3>{tool.name} output</h3>
+        <pre>{out}</pre>
+      </div>
+    </div>
+  )
+}
+
 export function Faq() {
   const tool = useTool()
   return (
     <section className="faq" aria-labelledby="faq-title">
       <h2>{tool.name}</h2>
       <p className="faq-intro">{tool.intro}</p>
+      {HOWTO[tool.slug] && (
+        <>
+          <h2>How to use {tool.name}</h2>
+          <ol className="faq-steps">
+            {HOWTO[tool.slug].map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </>
+      )}
+      {tool.format && <ConvertExample tool={tool} />}
       <h2 id="faq-title">JSON Formatter: questions and answers</h2>
       {FAQ.map(([q, a]) => (
         <details key={q}>
