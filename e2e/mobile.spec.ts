@@ -26,7 +26,7 @@ test('on a phone, Beautify is above the editor and Actions holds open, export an
 test('on a phone, Convert shows its format buttons above the output', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Try an example' }).click()
-  await page.getByRole('button', { name: /^Tools/ }).click()
+  await page.getByRole('button', { name: 'More tools' }).click()
   await page.getByRole('tab', { name: /Convert|YAML/ }).click()
   const csv = page.getByRole('button', { name: 'CSV', exact: true })
   await expect(csv).toBeInViewport()
@@ -51,21 +51,21 @@ test('on a desktop the expand button is not shown', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Expand to full screen' })).toBeHidden()
 })
 
-test('on a phone, the tool tabs fold away behind a Tools button', async ({ page }) => {
+test('on a phone, the tool tabs fold away behind a button at the end of the first row', async ({ page }) => {
   await page.goto('/')
   const convert = page.getByRole('tab', { name: 'Convert', exact: true })
   await expect(page.getByRole('tab', { name: 'Raw' })).toBeVisible()
   await expect(convert).toBeHidden()
-  await page.getByRole('button', { name: /^Tools/ }).click()
+  await page.getByRole('button', { name: 'More tools' }).click()
   await expect(convert).toBeVisible()
   await page.getByRole('tab', { name: /Compare/ }).click()
   await expect(convert).toBeHidden() // folds again after a pick
-  await expect(page.getByRole('button', { name: 'Tools · Compare' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'More tools' })).toHaveAttribute('title', /Compare/)
 })
 
-test('on a desktop the tool tabs are always shown and there is no Tools button', async ({ page }) => {
+test('on a desktop the tool tabs are always shown and there is no More tools button', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
   await expect(page.getByRole('tab', { name: 'Convert', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Tools/ })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'More tools' })).toBeHidden()
 })

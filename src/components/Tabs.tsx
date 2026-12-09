@@ -206,10 +206,16 @@ export function Tabs() {
         ))}
       </div>
       <span className="tab-sep" aria-hidden="true" />
-      <button className="tools-toggle" aria-expanded={toolsOpen} aria-controls="tool-tabs" onClick={() => setToolsOpen(!toolsOpen)}>
-        <span>{activeTool ? `Tools · ${activeTool.label}` : 'Tools'}</span>
+      <button
+        className={activeTool ? 'tools-toggle active' : 'tools-toggle'}
+        aria-expanded={toolsOpen}
+        aria-controls="tool-tabs"
+        aria-label="More tools"
+        title={activeTool ? `More tools (now: ${activeTool.label})` : 'More tools'}
+        onClick={() => setToolsOpen(!toolsOpen)}
+      >
         <span className={toolsOpen ? 'chev open' : 'chev'}>
-          <Icon name="chevron" size={16} />
+          <Icon name="chevron" size={18} />
         </span>
       </button>
       <div className="tab-group tools-group" id="tool-tabs" aria-label="Tools">
