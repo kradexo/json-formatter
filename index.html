@@ -6,6 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Format, validate and explore JSON in your browser. Nothing is uploaded." />
     <title>JSON Formatter</title>
+    <!-- Set the saved theme before anything paints, so a dark page never flashes light while the app loads. -->
+    <script>
+      try {
+        var t = localStorage.getItem('jf-theme')
+        document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark'
+      }
+    </script>
+    <style>
+      html { background: #05080f; color-scheme: dark; }
+      html[data-theme='light'] { background: #eceae4; color-scheme: light; }
+    </style>
     <meta name="theme-color" content="#0b111d" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
