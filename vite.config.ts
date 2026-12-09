@@ -11,6 +11,35 @@ const SITE_URL = (process.env.SITE_URL ?? (process.env.CF_PAGES_BRANCH === 'main
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
+/** Structured data for search engines: the tool as a free web app, and where it sits on the site. */
+function jsonLd(t: (typeof TOOLS)[number], url: string): string {
+  const graph: object[] = [
+    {
+      '@type': 'WebApplication',
+      name: t.name,
+      url,
+      description: t.description,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      publisher: { '@type': 'Organization', name: 'Kradexo', url: 'https://kradexo.com' },
+    },
+  ]
+  if (t.slug) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'JSON Formatter', item: SITE_URL + '/' },
+        { '@type': 'ListItem', position: 2, name: t.name, item: url },
+      ],
+    })
+  }
+  // "<" is escaped so the text can never close the script tag
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
+}
+
 /** After the build, writes dist/<tool>/index.html for every tool with its own title and description. */
 function toolPages(): Plugin {
   return {
@@ -26,7 +55,24 @@ function toolPages(): Plugin {
           `<meta property="og:title" content="${esc(t.title)}" />`,
           `<meta property="og:description" content="${esc(t.description)}" />`,
           `<meta property="og:type" content="website" />`,
-          SITE_URL ? `<link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />` : '',
+          `<meta property="og:site_name" content="Kradexo JSON Formatter" />`,
+          `<meta property="og:locale" content="en_US" />`,
+          `<meta name="twitter:card" content="summary_large_image" />`,
+          `<meta name="twitter:title" content="${esc(t.title)}" />`,
+          `<meta name="twitter:description" content="${esc(t.description)}" />`,
+          `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />`,
+          SITE_URL
+            ? [
+                `<link rel="canonical" href="${url}" />`,
+                `<meta property="og:url" content="${url}" />`,
+                `<meta property="og:image" content="${SITE_URL}/og-image.png" />`,
+                `<meta property="og:image:width" content="1200" />`,
+                `<meta property="og:image:height" content="630" />`,
+                `<meta property="og:image:alt" content="Kradexo JSON Formatter" />`,
+                `<meta name="twitter:image" content="${SITE_URL}/og-image.png" />`,
+                `<script type="application/ld+json">${jsonLd(t, url)}</script>`,
+              ].join('\n    ')
+            : '',
         ].filter(Boolean).join('\n    ')
         const html = base
           .replace(/<title>[\s\S]*?<\/title>/, '')
