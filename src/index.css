@@ -57,6 +57,7 @@ dialog.feedback::backdrop { background: rgba(2, 6, 14, .55); }
 .tab { background: none; border: 0; border-radius: 7px; padding: 6px 9px; color: var(--muted); font-weight: 500; white-space: nowrap; transition: background .12s, color .12s; }
 .tab:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 45%, transparent); }
 .tab[aria-selected='true'] { color: var(--accent-text); background: var(--accent); font-weight: 600; }
+.tools-toggle { display: none; }
 .tab-tools { display: flex; align-items: center; gap: 2px; flex: none; }
 .tab-act { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; border-radius: 7px; padding: 7px 9px; color: var(--muted); font-weight: 500; white-space: nowrap; }
 .tab-act:hover:not(:disabled) { color: var(--text); background: color-mix(in srgb, var(--accent) 45%, transparent); }
@@ -306,7 +307,12 @@ a.logo-mark { text-decoration: none; }
   .tagline { order: 9; flex-basis: 100%; border-left: 0; padding-left: 0; font-size: 12px; }
   .tabs { flex-wrap: wrap; row-gap: 4px; overflow: visible; }
   .tab-group { display: grid; grid-template-columns: repeat(4, 1fr); flex: 1 1 100%; }
-  .tab-group + .tab-sep + .tab-group { grid-template-columns: repeat(3, 1fr); }
+  .tab-group + .tab-sep + .tools-toggle + .tab-group { grid-template-columns: repeat(3, 1fr); }
+  .tools-toggle { display: flex; align-items: center; justify-content: space-between; flex: 1 1 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font-weight: 500; }
+  .tools-toggle .chev { display: inline-flex; transition: transform .15s; }
+  .tools-toggle .chev.open { transform: rotate(180deg); }
+  .tabs .tools-group { display: none; }
+  .tabs.tools-open .tools-group { display: grid; }
   .tab { padding: 6px 8px; }
   .tab-sep { display: none; }
   .tabs > .spacer { display: none; }

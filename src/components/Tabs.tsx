@@ -134,6 +134,9 @@ export function Tabs() {
   const canRedo = useStore((s) => s.future.length > 0)
   const converted = useConverted(view === 'convert')
   const fileRef = useRef<HTMLInputElement>(null)
+  // Phone only: the second group of tabs folds away behind a Tools button
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const activeTool = TOOLS.find((t) => t.id === view)
 
   const isConvert = view === 'convert'
   const output = isConvert ? converted : text.trim() ? text : null
@@ -194,7 +197,7 @@ export function Tabs() {
   }
 
   return (
-    <nav className="tabs" role="tablist">
+    <nav className={toolsOpen ? 'tabs tools-open' : 'tabs'} role="tablist">
       <div className="tab-group" aria-label="Views">
         {TABS.map((t) => (
           <button key={t.id} role="tab" className="tab" aria-selected={view === t.id} onClick={() => setView(t.id)}>
@@ -203,9 +206,20 @@ export function Tabs() {
         ))}
       </div>
       <span className="tab-sep" aria-hidden="true" />
-      <div className="tab-group" aria-label="Tools">
+      <button className="tools-toggle" aria-expanded={toolsOpen} aria-controls="tool-tabs" onClick={() => setToolsOpen(!toolsOpen)}>
+        <span>{activeTool ? `Tools · ${activeTool.label}` : 'Tools'}</span>
+        <span className={toolsOpen ? 'chev open' : 'chev'}>
+          <Icon name="chevron" size={16} />
+        </span>
+      </button>
+      <div className="tab-group tools-group" id="tool-tabs" aria-label="Tools">
         {TOOLS.map((t) => (
-          <button key={t.id} role="tab" className="tab" aria-selected={view === t.id} title={t.hint} onClick={() => setView(t.id)}>
+          <button key={t.id} role="tab" className="tab" aria-selected={view === t.id} title={t.hint}
+            onClick={() => {
+              setView(t.id)
+              setToolsOpen(false)
+            }}
+          >
             {t.label}
           </button>
         ))}
