@@ -33,7 +33,7 @@ export const TOOLS: Tool[] = [
     name: 'JSON Validator',
     title: 'JSON Validator — Find & Fix JSON Errors | Kradexo',
     h1: 'Validate JSON and see how to fix each error',
-    description: `Check if JSON is valid. See the exact line and column of each error, a plain-language fix, and one-click repair. ${PRIVATE}`,
+    description: `Check if JSON is valid, with the line and column of each error, a plain fix and one-click repair. ${PRIVATE}`,
     intro: 'Paste JSON and the status bar shows whether it is valid. Errors come with the line, the column and a hint such as "remove the trailing comma". Repair fixes quotes, trailing commas, comments and unquoted keys.',
   },
   {
@@ -42,7 +42,7 @@ export const TOOLS: Tool[] = [
     name: 'JSON Viewer',
     title: 'JSON Viewer — Tree View with Search | Kradexo',
     h1: 'View JSON as a searchable tree',
-    description: `Explore JSON as a collapsible tree. Search keys and values, copy any path, edit values and preview images, colours and dates. ${PRIVATE}`,
+    description: `Explore JSON as a collapsible tree. Search keys and values, copy any path and edit values. ${PRIVATE}`,
     intro: 'Open nested JSON as a tree you can fold. Search narrows it to matching keys and values, each row copies its JSONPath, and a double-click edits a value.',
   },
   {
@@ -78,7 +78,7 @@ export const TOOLS: Tool[] = [
     name: 'JSON Diff',
     title: 'JSON Diff — Compare Two JSON Files | Kradexo',
     h1: 'Compare two JSON documents',
-    description: `Find what was added, removed or changed between two JSON documents, with the path of every change. Key order is ignored. ${PRIVATE}`,
+    description: `See what was added, removed or changed between two JSON documents, with each path. ${PRIVATE}`,
     intro: 'Paste the original on the left and the changed version on the right. Every added, removed and changed value is listed with its path. Key order does not count as a change.',
   },
   {
@@ -118,7 +118,7 @@ export const TOOLS: Tool[] = [
     name: 'JSON to TypeScript',
     title: 'JSON to TypeScript Interfaces | Kradexo',
     h1: 'Generate TypeScript interfaces from JSON',
-    description: `Turn JSON into TypeScript interfaces. Arrays of objects merge, and keys missing in some items become optional. ${PRIVATE}`,
+    description: `Turn JSON into TypeScript interfaces. Arrays merge and missing keys become optional. ${PRIVATE}`,
     intro: 'Paste an API response and get ready-to-use interfaces, one per nested object, named from their keys.',
   },
   {
@@ -155,7 +155,7 @@ export const TOOLS: Tool[] = [
     name: 'Dummy JSON Generator',
     title: 'Dummy JSON Data Generator — Fake Test Data | Kradexo',
     h1: 'Generate dummy JSON test data',
-    description: `Make 10 to 5000 fake JSON records shaped like your own example, or from a simple template. Names, emails, dates and more. ${PRIVATE}`,
+    description: `Make 10 to 5000 fake JSON records from your own example or a simple template. ${PRIVATE}`,
     intro: 'Give one example record and get as many similar ones as you need, or write a template like { "name": "name", "age": "integer:18-60" }. Copy, download or open the result.',
   },
   {
@@ -164,7 +164,7 @@ export const TOOLS: Tool[] = [
     name: 'JSON Beautifier',
     title: 'JSON Beautifier — Pretty Print JSON Online | Kradexo',
     h1: 'Beautify JSON with one click',
-    description: `Beautify messy or minified JSON into neat, indented text. Choose 2 spaces, 4 spaces or Tab, and sort keys if you like. ${PRIVATE}`,
+    description: `Beautify messy or minified JSON with 2 spaces, 4 spaces or Tab, and sort keys. ${PRIVATE}`,
     intro: 'Paste minified or badly indented JSON and press Beautify. You choose the indent and can sort keys alphabetically. If the JSON has errors, the status bar names the line and Repair can fix common mistakes.',
   },
   {
@@ -173,7 +173,7 @@ export const TOOLS: Tool[] = [
     name: 'JSON Minifier',
     title: 'JSON Minifier — Compress JSON Online | Kradexo',
     h1: 'Minify JSON to make it smaller',
-    description: `Minify JSON by removing spaces and line breaks. See how many bytes you save, then copy or download the result. ${PRIVATE}`,
+    description: `Minify JSON by removing spaces and line breaks, then copy or download the result. ${PRIVATE}`,
     intro: 'Minify strips every space and line break that JSON does not need, so it is smaller to store or send. The status bar shows the size, and Beautify turns it back into readable text.',
   },
   {
@@ -191,7 +191,7 @@ export const TOOLS: Tool[] = [
     name: 'JSON Escape',
     title: 'JSON Escape — Turn JSON into a String | Kradexo',
     h1: 'Escape JSON into a single string',
-    description: `Escape JSON so it can sit inside a string in code, a config or another JSON value. Quotes and line breaks are escaped for you. ${PRIVATE}`,
+    description: `Escape JSON so it fits inside a string in code, a config or another JSON value. ${PRIVATE}`,
     intro: 'Press Stringify to turn the whole JSON into one escaped string, with quotes as \\" and line breaks as \\n. Use it to put JSON inside code, an environment variable or another JSON field.',
   },
   {
@@ -200,7 +200,7 @@ export const TOOLS: Tool[] = [
     name: 'JSON Unescape',
     title: 'JSON Unescape — Turn an Escaped String into JSON | Kradexo',
     h1: 'Unescape a JSON string',
-    description: `Unescape a JSON string that contains \\" and \\n back into real, readable JSON. Handy for logs and API responses. ${PRIVATE}`,
+    description: `Turn an escaped JSON string from a log or API response back into readable JSON. ${PRIVATE}`,
     intro: 'Paste an escaped JSON string, such as one copied from a log, and press Parse string. You get the real JSON back, ready to beautify.',
   },
   {
@@ -219,7 +219,7 @@ export const TOOLS: Tool[] = [
     name: 'JSON Compare',
     title: 'JSON Compare — Find Differences Between Two JSONs | Kradexo',
     h1: 'Compare two JSON files',
-    description: `Compare two JSON documents and list every added, removed and changed value with its path. Key order is ignored. ${PRIVATE}`,
+    description: `Compare two JSON documents and list every added, removed and changed value. ${PRIVATE}`,
     intro: 'Paste two versions of a JSON document and see exactly what differs, with the path of each change. Use it for API responses, configs and test data. Key order does not count as a change.',
   },
 ]
