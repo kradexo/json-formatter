@@ -25,6 +25,11 @@ type State = {
   schemaText: string
   jwtText: string
   queryText: string
+  /** The document that a query or generated result took the place of */
+  replaced: { original: string; from: string } | null
+  /** Makes a result the document, remembering the original */
+  openResult: (text: string, from: string) => void
+  dismissReplaced: () => void
   /** Replaces the document without touching the undo history */
   setText: (text: string) => void
   /** Typing in the editor: a burst of keystrokes becomes one undo step */
@@ -113,6 +118,15 @@ export const useStore = create<State>((set, get) => ({
   schemaText: '',
   jwtText: '',
   queryText: '$..*',
+  replaced: null,
+  openResult: (text, from) => {
+    const { text: current, replaced, commit } = get()
+    // Two results in a row still restore the JSON the person started with
+    if (current.trim() && text !== current) set({ replaced: { original: replaced?.original ?? current, from } })
+    commit(text)
+    set({ view: 'raw' })
+  },
+  dismissReplaced: () => set({ replaced: null }),
   setText: (text) => {
     saveText(text)
     set({ text, parsed: parseJson(text) })

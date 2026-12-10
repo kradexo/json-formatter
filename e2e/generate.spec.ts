@@ -52,3 +52,38 @@ test('the keyword pages open the right tab with their own heading and title', as
     await expect(page.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true')
   }
 })
+
+test('a query result can replace the JSON, and the original comes back in one click', async ({ page }) => {
+  await page.goto('/')
+  await typeJson(page, '{"name": "Asha", "city": "Pune"}')
+  await openTool(page, 'Query')
+  await page.getByRole('textbox', { name: 'JSONPath query' }).fill('$.city')
+  await page.getByRole('button', { name: 'Replace JSON with result' }).click()
+  await expect(page.locator('.cm-content')).not.toContainText('Asha')
+  await page.getByRole('button', { name: 'Restore original' }).click()
+  await expect(page.locator('.cm-content')).toContainText('Asha')
+})
+
+test('JSON can be pasted straight into an empty tree view', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('tab', { name: 'Tree' }).click()
+  await expect(page.getByRole('heading', { name: 'No JSON yet' })).toBeVisible()
+  await page.evaluate(() => {
+    const data = new DataTransfer()
+    data.setData('text/plain', '{"pasted": true}')
+    window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data }))
+  })
+  await expect(page.locator('.view')).toContainText('pasted')
+})
+
+test('Ctrl and the mouse wheel zoom the graph, and the zoom buttons are shown', async ({ page }) => {
+  await page.goto('/')
+  await typeJson(page, '{"a": {"b": 1}}')
+  await page.getByRole('tab', { name: 'Graph' }).click()
+  await expect(page.getByText('Tip: Ctrl + mouse wheel to zoom')).toBeVisible()
+  await page.getByTestId('graph').hover()
+  await page.keyboard.down('Control')
+  await page.mouse.wheel(0, -100)
+  await page.keyboard.up('Control')
+  await expect(page.locator('.zoom-label')).toHaveText('110%')
+})

@@ -3,6 +3,7 @@ import { Editor } from './components/Editor'
 import { TreeView } from './components/TreeView'
 import { Faq } from './components/Faq'
 import { Header } from './components/Header'
+import { ReplacedBanner } from './components/ReplacedBanner'
 import { Icon } from './components/Icons'
 import { SidePanel } from './components/SidePanel'
 import { StatusBar } from './components/StatusBar'
@@ -66,6 +67,22 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
+  // Ctrl+V works on an empty Tree, Table, Graph, Query or Convert tab too, not only in the Raw editor
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const st = useStore.getState()
+      if (!['tree', 'table', 'graph', 'query', 'convert'].includes(st.view) || st.parsed.kind !== 'empty') return
+      if ((e.target as HTMLElement).closest?.('input, textarea, [contenteditable="true"]')) return
+      const text = e.clipboardData?.getData('text/plain')
+      if (!text?.trim()) return
+      e.preventDefault()
+      st.commit(text)
+      st.showToast('Pasted')
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+  }, [])
+
   return (
     <>
       <div className="app">
@@ -73,6 +90,7 @@ export default function App() {
       <div className="workspace">
         <div className="main">
           <Tabs />
+          <ReplacedBanner />
           <div className={expanded ? 'view-wrap expanded' : 'view-wrap'}>
           <div className="view-bar">
             <button className="tab-act" onClick={() => setExpanded(!expanded)} aria-pressed={expanded} aria-label={expanded ? 'Close full screen' : 'Expand to full screen'}>

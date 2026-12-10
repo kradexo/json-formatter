@@ -3,6 +3,7 @@ import { flatten } from '../lib/convert/csv'
 import { isBig, isObj, scalarText } from '../lib/json'
 import { childPath } from '../lib/path'
 import { useStore } from '../store'
+import { NoDocument } from './NoDocument'
 
 const PAGE = 500
 
@@ -59,8 +60,7 @@ export function TableView() {
     return rows
   }, [table, q, sort])
 
-  if (parsed.kind === 'empty') return <div className="empty">Paste JSON in the Raw tab to see it as a table.</div>
-  if (parsed.kind === 'error' || !table) return <div className="empty">Fix the JSON error first — see the status bar below.</div>
+  if (parsed.kind !== 'ok' || !table) return <NoDocument what="see it as a table" />
 
   const toggleSort = (col: string) =>
     setSort((s) => (s?.col !== col ? { col, dir: 1 } : s.dir === 1 ? { col, dir: -1 } : null))

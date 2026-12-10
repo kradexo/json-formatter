@@ -6,6 +6,7 @@ import { hasBig, isBig, isContainer, markBig } from '../lib/json'
 import { childPath, searchTree, type TreeFilter } from '../lib/path'
 import { previewOf } from '../lib/preview'
 import { useStore } from '../store'
+import { NoDocument } from './NoDocument'
 
 const PAGE = 200
 
@@ -201,8 +202,7 @@ export function TreeView() {
     },
   }
 
-  if (parsed.kind === 'empty') return <div className="empty">Paste JSON in the Raw tab to explore it as a tree.</div>
-  if (parsed.kind === 'error') return <div className="empty">Fix the JSON error first — see the status bar below.</div>
+  if (parsed.kind !== 'ok') return <NoDocument what="explore it as a tree" />
   return (
     <div className="tree-wrap">
       <div className="tree-search">

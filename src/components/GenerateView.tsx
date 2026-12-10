@@ -94,9 +94,8 @@ export default function GenerateView() {
           className="btn primary"
           onClick={() => {
             if (!text) return showToast('Nothing to open')
-            useStore.getState().commit(text)
-            useStore.getState().setView('raw')
-            showToast(`${n} records opened in Raw. Undo brings your JSON back`)
+            useStore.getState().openResult(text, 'generated records')
+            showToast(`${n} records opened in Raw`)
           }}
         >
           Open in Raw

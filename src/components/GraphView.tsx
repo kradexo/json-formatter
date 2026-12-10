@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CARD_W, HEAD_HEIGHT, ROW_HEIGHT, buildGraph, type GraphNode } from '../lib/graph'
 import { useStore } from '../store'
+import { NoDocument } from './NoDocument'
 
 const KIND_COLOR = { str: 'var(--s)', num: 'var(--n)', bool: 'var(--b)', null: 'var(--nl)', more: 'var(--muted)' }
 const CHARS = 31 // monospace characters that fit on one row of a box
@@ -9,7 +10,11 @@ const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' 
 
 function Card({ n, onToggle }: { n: GraphNode; onToggle: () => void }) {
   return (
-    <g transform={`translate(${n.x},${n.y})`} onClick={onToggle} className="g-card" role="button" aria-label={`${n.path}, click to ${n.collapsed ? 'open' : 'close'}`}>
+    <g transform={`translate(${n.x},${n.y})`} onClick={onToggle} className="g-card" role="button" tabIndex={0} onKeyDown={(e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      e.preventDefault()
+      onToggle()
+    }} aria-label={`${n.path}, click to ${n.collapsed ? 'open' : 'close'}`}>
       <title>{n.path}</title>
       <rect width={CARD_W} height={n.h} rx={10} style={{ fill: 'var(--panel)', stroke: 'var(--line)' }} />
       <rect width={CARD_W} height={HEAD_HEIGHT} rx={10} style={{ fill: 'var(--accent)' }} />
@@ -69,11 +74,23 @@ export default function GraphView() {
   const [collapsed, setCollapsed] = useState(() => new Set<string>())
   const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 600 ? 0.6 : 1))
   const svgRef = useRef<SVGSVGElement>(null)
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+
+  // Added by hand: React's onWheel is passive, so it cannot stop the browser from zooming the whole page
+  useEffect(() => {
+    if (!scroller) return
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return
+      e.preventDefault()
+      setZoom((z) => Math.min(2, Math.max(0.3, +(z - Math.sign(e.deltaY) * 0.1).toFixed(2))))
+    }
+    scroller.addEventListener('wheel', onWheel, { passive: false })
+    return () => scroller.removeEventListener('wheel', onWheel)
+  }, [scroller])
   const value = parsed.kind === 'ok' ? parsed.value : undefined
   const graph = useMemo(() => (value === undefined ? null : buildGraph(value, collapsed)), [value, collapsed])
 
-  if (parsed.kind === 'empty') return <div className="empty">Paste JSON in the Raw tab to see it as a graph.</div>
-  if (parsed.kind === 'error' || !graph) return <div className="empty">Fix the JSON error first — see the status bar below.</div>
+  if (parsed.kind !== 'ok' || !graph) return <NoDocument what="see it as a graph" />
   if (!graph.nodes.length) return <div className="empty">A single value has nothing to draw. Graph view shows objects and arrays.</div>
 
   const toggle = (path: string) =>
@@ -88,16 +105,6 @@ export default function GraphView() {
   return (
     <div className="tree-wrap">
       <div className="tree-search">
-        <button className="btn" onClick={() => setZoom((z) => Math.max(0.3, +(z - 0.15).toFixed(2)))} aria-label="Zoom out">
-          −
-        </button>
-        <span className="t-meta zoom-label">{Math.round(zoom * 100)}%</span>
-        <button className="btn" onClick={() => setZoom((z) => Math.min(2, +(z + 0.15).toFixed(2)))} aria-label="Zoom in">
-          +
-        </button>
-        <button className="btn" onClick={() => setZoom(1)}>
-          Reset
-        </button>
         <button className="btn" onClick={() => setCollapsed(new Set())}>
           Open all
         </button>
@@ -110,15 +117,8 @@ export default function GraphView() {
             : `${graph.nodes.length} boxes · click a box to open or close it`}
         </span>
       </div>
-      <div
-        className="graph-scroll"
-        data-testid="graph"
-        onWheel={(e) => {
-          if (!e.ctrlKey) return
-          e.preventDefault()
-          setZoom((z) => Math.min(2, Math.max(0.3, +(z - Math.sign(e.deltaY) * 0.1).toFixed(2))))
-        }}
-      >
+      <div className="graph-area">
+      <div className="graph-scroll" data-testid="graph" ref={setScroller}>
         <svg
           ref={svgRef}
           xmlns="http://www.w3.org/2000/svg"
@@ -146,6 +146,22 @@ export default function GraphView() {
             <Card key={n.id} n={n} onToggle={() => toggle(n.path)} />
           ))}
         </svg>
+      </div>
+      <div className="zoom-box">
+        <span className="zoom-tip">Tip: Ctrl + mouse wheel to zoom</span>
+        <div className="zoom-controls" role="group" aria-label="Zoom">
+          <button className="btn" onClick={() => setZoom((z) => Math.max(0.3, +(z - 0.15).toFixed(2)))} aria-label="Zoom out" title="Zoom out">
+            −
+          </button>
+          <span className="zoom-label">{Math.round(zoom * 100)}%</span>
+          <button className="btn" onClick={() => setZoom((z) => Math.min(2, +(z + 0.15).toFixed(2)))} aria-label="Zoom in" title="Zoom in">
+            +
+          </button>
+          <button className="btn" onClick={() => setZoom(1)}>
+            Reset
+          </button>
+        </div>
+      </div>
       </div>
     </div>
   )

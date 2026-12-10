@@ -7,7 +7,7 @@ export function Toast() {
 
   useEffect(() => {
     if (!toast) return
-    const t = setTimeout(() => setHiddenId(toast.id), 1600)
+    const t = setTimeout(() => setHiddenId(toast.id), 3000)
     return () => clearTimeout(t)
   }, [toast])
 

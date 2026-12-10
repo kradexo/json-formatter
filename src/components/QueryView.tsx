@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo } from 'react'
 import { copyText } from '../lib/files'
 import { suggestQueries } from '../lib/querySuggest'
 import { useStore } from '../store'
+import { NoDocument } from './NoDocument'
 
 type Result = { ok: true; items: { path: string; value: unknown }[] } | { ok: false; message: string }
 
@@ -29,8 +30,7 @@ export default function QueryView() {
     }
   }, [value, q])
 
-  if (parsed.kind === 'empty') return <div className="empty">Paste JSON in the Raw tab, then query it here.</div>
-  if (parsed.kind === 'error') return <div className="empty">Fix the JSON error first — see the status bar below.</div>
+  if (parsed.kind !== 'ok') return <NoDocument what="query it" />
 
   const output = result?.ok ? (exact(result.items.map((i) => i.value), null, 2) ?? '[]') : ''
 
@@ -52,12 +52,10 @@ export default function QueryView() {
           className="btn"
           onClick={() => {
             if (!output) return showToast('No result')
-            useStore.getState().commit(output)
-            useStore.getState().setView('raw')
-            showToast('Result opened in Raw. Undo brings the original back')
+            useStore.getState().openResult(output, 'query result')
           }}
         >
-          Open in Raw
+          Replace JSON with result
         </button>
       </div>
       <div className="chips" data-testid="query-suggestions">
