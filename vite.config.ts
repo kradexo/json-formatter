@@ -2,6 +2,7 @@
 import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
+import { FAQ, HOWTO } from './src/lib/toolContent.ts'
 import { TOOLS, toolPath } from './src/lib/tools.ts'
 
 // The site's address, for canonical links and the sitemap. Set SITE_URL when building for the live domain.
@@ -38,6 +39,20 @@ function jsonLd(t: (typeof TOOLS)[number], url: string): string {
   }
   // "<" is escaped so the text can never close the script tag
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
+}
+
+/** The page's text as plain HTML, so crawlers that do not run JavaScript still read it. React replaces it. */
+function staticBody(t: (typeof TOOLS)[number]): string {
+  const steps = (HOWTO[t.slug] ?? []).map((s) => `<li>${esc(s)}</li>`).join('')
+  const faq = FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')
+  const links = TOOLS.map((x) => `<li><a href="${toolPath(x)}">${esc(x.name)}</a></li>`).join('')
+  // The first block fills the screen, so the rest does not flash into view before the app starts
+  return [
+    `<div style="min-height:100vh"><h1>${esc(t.h1)}</h1><p>${esc(t.intro)}</p></div>`,
+    steps && `<h2>How to use ${esc(t.name)}</h2><ol>${steps}</ol>`,
+    `<h2>JSON Formatter: questions and answers</h2>${faq}`,
+    `<h2>All JSON tools</h2><ul>${links}</ul>`,
+  ].filter(Boolean).join('')
 }
 
 /** After the build, writes dist/<tool>/index.html for every tool with its own title and description. */
@@ -78,8 +93,7 @@ function toolPages(): Plugin {
           .replace(/<title>[\s\S]*?<\/title>/, '')
           .replace(/<meta name="description"[^>]*>/, '')
           .replace('</head>', `    ${head}\n  </head>`)
-          // Text for crawlers and for the moment before the app starts; React replaces it
-          .replace('<div id="root"></div>', `<div id="root"><h1>${esc(t.h1)}</h1><p>${esc(t.intro)}</p></div>`)
+          .replace('<div id="root"></div>', `<div id="root">${staticBody(t)}</div>`)
         const dir = t.slug ? `dist/${t.slug}` : 'dist'
         mkdirSync(dir, { recursive: true })
         writeFileSync(`${dir}/index.html`, html)
