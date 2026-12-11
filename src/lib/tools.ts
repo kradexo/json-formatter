@@ -222,6 +222,33 @@ export const TOOLS: Tool[] = [
     description: `Compare two JSON documents and list every added, removed and changed value. ${PRIVATE}`,
     intro: 'Paste two versions of a JSON document and see exactly what differs, with the path of each change. Use it for API responses, configs and test data. Key order does not count as a change.',
   },
+  {
+    slug: 'python-dict-to-json',
+    view: 'raw',
+    name: 'Python Dict to JSON',
+    title: 'Python Dict to JSON Online — Fix Quotes, True, None | Kradexo',
+    h1: 'Convert a Python dict to JSON',
+    description: `Paste a Python dict and get valid JSON: single quotes, True, False and None are fixed in one click. ${PRIVATE}`,
+    intro: 'Printing a dict in Python gives single quotes, True, False and None, which JSON does not accept. Paste it here and press Repair to get valid JSON. Tuples and custom objects are not converted.',
+  },
+  {
+    slug: 'json-repair',
+    view: 'raw',
+    name: 'JSON Repair',
+    title: 'JSON Repair — Fix Invalid JSON Online | Kradexo',
+    h1: 'Repair invalid JSON',
+    description: `Fix broken JSON in one click: quotes, unquoted keys, trailing commas, comments and missing brackets. ${PRIVATE}`,
+    intro: 'Paste JSON that fails to parse and press Repair. It fixes single quotes, unquoted keys, trailing commas, comments and brackets missing at the end. Check the result, because a repair has to guess what was meant.',
+  },
+  {
+    slug: 'json-formatter-big-numbers',
+    view: 'raw',
+    name: 'Big Number JSON Formatter',
+    title: 'JSON Formatter for Big Numbers — Keeps Every Digit | Kradexo',
+    h1: 'Format JSON without rounding big numbers',
+    description: `Format JSON with 64-bit IDs and long numbers without losing a digit, where JSON.parse would round them. ${PRIVATE}`,
+    intro: 'JavaScript rounds integers above 9007199254740991, so many online formatters silently change long IDs. This formatter keeps every digit when you beautify, view or copy your JSON.',
+  },
 ]
 
 export const toolForPath = (pathname: string): Tool =>

@@ -2,7 +2,7 @@
 import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
-import { FAQ, HOWTO } from './src/lib/toolContent.ts'
+import { EXAMPLES, FAQ, HOWTO } from './src/lib/toolContent.ts'
 import { TOOLS, toolPath } from './src/lib/tools.ts'
 
 // The site's address, for canonical links and the sitemap. Set SITE_URL when building for the live domain.
@@ -44,12 +44,15 @@ function jsonLd(t: (typeof TOOLS)[number], url: string): string {
 /** The page's text as plain HTML, so crawlers that do not run JavaScript still read it. React replaces it. */
 function staticBody(t: (typeof TOOLS)[number]): string {
   const steps = (HOWTO[t.slug] ?? []).map((s) => `<li>${esc(s)}</li>`).join('')
+  const ex = EXAMPLES[t.slug]
+  const example = ex && `<h2>Example</h2><h3>Before</h3><pre>${esc(ex.before)}</pre><h3>After</h3><pre>${esc(ex.after)}</pre>`
   const faq = FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')
   const links = TOOLS.map((x) => `<li><a href="${toolPath(x)}">${esc(x.name)}</a></li>`).join('')
   // The first block fills the screen, so the rest does not flash into view before the app starts
   return [
     `<div style="min-height:100vh"><h1>${esc(t.h1)}</h1><p>${esc(t.intro)}</p></div>`,
     steps && `<h2>How to use ${esc(t.name)}</h2><ol>${steps}</ol>`,
+    example,
     `<h2>JSON Formatter: questions and answers</h2>${faq}`,
     `<h2>All JSON tools</h2><ul>${links}</ul>`,
   ].filter(Boolean).join('')

@@ -133,9 +133,55 @@ export const HOWTO: Record<string, string[]> = {
     'Set how many records you need, up to 5000, then press Generate.',
     'Copy or export the fake data and use it to test an app or an API.',
   ],
+  'python-dict-to-json': [
+    'Copy the dict from your terminal or log and paste it into the Raw tab.',
+    'Press Repair. Single quotes become double quotes, True and False become true and false, and None becomes null.',
+    'Check the values, then press Copy or Export.',
+    'In your own code, json.dumps(data) writes valid JSON in the first place.',
+  ],
+  'json-repair': [
+    'Paste the broken JSON into the Raw tab.',
+    'The status bar shows the line and column of the first error.',
+    'Press Repair, then read through the result to make sure it says what you meant.',
+    'If something still fails, fix the line the status bar names and press Repair again.',
+  ],
+  'json-formatter-big-numbers': [
+    'Paste JSON with long numbers, such as 64-bit database IDs, into the Raw tab.',
+    'Press Beautify. The digits stay exactly as you pasted them.',
+    'Open Tree to browse the data; long numbers are shown in full there too.',
+    'In your own JavaScript, read such values as strings or BigInt, because JSON.parse rounds them.',
+  ],
 }
 
 /** Used for the live converter example under the Convert tool pages. */
+/** Before and after, for pages about one kind of input. A unit test checks "after" is what the app really produces. */
+export const EXAMPLES: Record<string, { before: string; after: string }> = {
+  'python-dict-to-json': {
+    before: "{'name': 'Asha', 'active': True, 'phone': None}",
+    after: `{
+  "name": "Asha",
+  "active": true,
+  "phone": null
+}`,
+  },
+  'json-repair': {
+    before: "{name: 'Asha', skills: ['React', 'Node',], // new\n",
+    after: `{
+  "name": "Asha",
+  "skills": [
+    "React",
+    "Node"
+  ]
+}`,
+  },
+  'json-formatter-big-numbers': {
+    before: '{"orderId":12345678901234567890}',
+    after: `{
+  "orderId": 12345678901234567890
+}`,
+  },
+}
+
 export const CONVERT_EXAMPLE = JSON.stringify(
   [
     { id: 1, name: 'Asha', address: { city: 'Pune' }, active: true },

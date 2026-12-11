@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTool } from '../hooks'
-import { CONVERT_EXAMPLE, FAQ, HOWTO } from '../lib/toolContent'
+import { CONVERT_EXAMPLE, EXAMPLES, FAQ, HOWTO } from '../lib/toolContent'
 import { TOOLS, toolPath, type Tool } from '../lib/tools'
 
 /** For the converter pages: the real converter run on a small example, so the output shown is always what the tool gives. */
@@ -47,6 +47,18 @@ export function Faq() {
         </>
       )}
       {tool.format && <ConvertExample tool={tool} />}
+      {EXAMPLES[tool.slug] && (
+        <div className="faq-example">
+          <div>
+            <h3>Before</h3>
+            <pre>{EXAMPLES[tool.slug].before}</pre>
+          </div>
+          <div>
+            <h3>After</h3>
+            <pre>{EXAMPLES[tool.slug].after}</pre>
+          </div>
+        </div>
+      )}
       <h2 id="faq-title">JSON Formatter: questions and answers</h2>
       {FAQ.map(([q, a]) => (
         <details key={q}>
