@@ -9,6 +9,7 @@ export function Header() {
 
   return (
     <header className="header">
+      <a className="btn back-link" href="https://kradexo.com/tools" aria-label="All Kradexo tools">←<span className="hide-sm">All tools</span></a>
       <div className="logo">
         <a className="logo-mark" href="/" aria-label="JSON Formatter home">
           {'{ }'}
