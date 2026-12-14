@@ -343,3 +343,4 @@ a.logo-mark { text-decoration: none; }
   .graph-hint, .zoom-tip { display: none; }
   .replaced { order: 2; }
 }
+@media (max-width: 600px) { .header { gap: 8px; padding: 10px; } .header .logo { gap: 8px; font-size: 14px; } .back-link { padding: 7px 10px; } }
