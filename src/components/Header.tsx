@@ -9,8 +9,7 @@ export function Header() {
 
   return (
     <header className="header">
-      <a className="site-home" href="/" aria-label="Kradexo home"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={26} height={26} /><b className="hide-sm">Kradexo</b></a>
-      <a className="btn back-link back" href="/developer" aria-label="All Kradexo tools">←<span className="hide-sm">All tools</span></a>
+      <a className="btn back-link back" href="/tools" aria-label="All Kradexo tools">←<span className="hide-sm">All tools</span></a>
       <div className="logo">
         <a className="logo-mark" href="/developer/json-formatter" aria-label="JSON Formatter home">
           {'{ }'}
