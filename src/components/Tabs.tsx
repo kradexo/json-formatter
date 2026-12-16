@@ -253,6 +253,7 @@ export function Tabs() {
           <Icon name="copy" /> Copy
         </button>
         <ActionsMenu onFile={() => fileRef.current?.click()} onExport={exportFile} onClear={clear} />
+        <button className="tab-act" data-install aria-label="Install app" title="Install app">⤓ <span className="hide-sm">Install</span></button>
       </div>
       <input
         ref={fileRef}

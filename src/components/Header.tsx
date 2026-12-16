@@ -29,7 +29,6 @@ export function Header() {
       >
         ◐
       </button>
-      <button className="btn" data-install aria-label="Install app">⤓<span className="hide-sm">Install</span></button>
     </header>
   )
 }
