@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTool } from '../hooks'
 import { CONVERT_EXAMPLE, EXAMPLES, FAQ, HOWTO } from '../lib/toolContent'
-import { TOOLS, toolPath, type Tool } from '../lib/tools'
+import { TOOLS, toolPath, type Tool, TIPS } from '../lib/tools'
 
 /** For the converter pages: the real converter run on a small example, so the output shown is always what the tool gives. */
 function ConvertExample({ tool }: { tool: Tool }) {
@@ -59,6 +59,14 @@ export function Faq() {
           </div>
         </div>
       )}
+      <section id="tips">
+        <h2>Tips &amp; tricks</h2>
+        <ul>
+          {TIPS.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </section>
       <h2 id="faq-title">JSON Formatter: questions and answers</h2>
       {FAQ.map(([q, a]) => (
         <details key={q}>

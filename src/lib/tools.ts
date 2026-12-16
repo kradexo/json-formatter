@@ -258,4 +258,12 @@ export const toolForPath = (pathname: string): Tool =>
 export const toolForView = (view: string, format?: string): Tool =>
   TOOLS.find((t) => t.view === view && (t.view !== 'convert' || t.format === format) && t.slug !== 'json-validator') ?? TOOLS[0]
 
-export const toolPath = (t: Tool) => (t.slug ? `/${t.slug}/` : '/')
+// Pages live on kradexo.com under the developer topic
+export const toolPath = (t: Tool) => `/developer/${t.slug || 'json-formatter'}`
+
+export const TIPS = [
+  'Press Repair to fix trailing commas, single quotes and unquoted keys in one go.',
+  'In the Tree tab, search for a key or value, then copy its JSONPath to use in your code.',
+  'Add ?url= and a link to the address to load JSON from that link.',
+  'Ctrl or ⌘ + O opens a file, and Ctrl or ⌘ + Z undoes the last action.',
+]

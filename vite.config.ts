@@ -3,12 +3,12 @@ import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import { EXAMPLES, FAQ, HOWTO } from './src/lib/toolContent.ts'
-import { TOOLS, toolPath } from './src/lib/tools.ts'
+import { TIPS, TOOLS, toolPath } from './src/lib/tools.ts'
 
-// The site's address, for canonical links and the sitemap. Set SITE_URL when building for the live domain.
-// On Cloudflare Pages the main branch is the live site; builds of other branches get no canonical link or sitemap.
-const LIVE_URL = 'https://jsonformatter.kradexo.com'
-const SITE_URL = (process.env.SITE_URL ?? (process.env.CF_PAGES_BRANCH === 'main' ? LIVE_URL : '')).replace(/\/+$/, '')
+// The app is served from kradexo.com: pages at /developer/<tool>, built files under /jf/.
+// `npm run build` writes dist/pages (copied into the website repo) and dist/_redirects (old subdomain).
+const SITE_URL = 'https://kradexo.com'
+const HOME_URL = SITE_URL + toolPath(TOOLS[0])
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
@@ -28,15 +28,13 @@ function jsonLd(t: (typeof TOOLS)[number], url: string): string {
       publisher: { '@type': 'Organization', name: 'Kradexo', url: 'https://kradexo.com' },
     },
   ]
-  if (t.slug) {
-    graph.push({
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'JSON Formatter', item: SITE_URL + '/' },
-        { '@type': 'ListItem', position: 2, name: t.name, item: url },
-      ],
-    })
-  }
+  const crumbs = [
+    { name: 'Kradexo', item: SITE_URL + '/' },
+    { name: 'Developer tools', item: SITE_URL + '/developer' },
+    { name: 'JSON Formatter', item: HOME_URL },
+    ...(t.slug ? [{ name: t.name, item: url }] : []),
+  ]
+  graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })) })
   // "<" is escaped so the text can never close the script tag
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
 }
@@ -51,6 +49,7 @@ function staticBody(t: (typeof TOOLS)[number]): string {
   // The first block fills the screen, so the rest does not flash into view before the app starts
   return [
     `<div style="min-height:100vh"><h1>${esc(t.h1)}</h1><p>${esc(t.intro)}</p></div>`,
+    `<section id="tips"><h2>Tips &amp; tricks</h2><ul>${TIPS.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`,
     steps && `<h2>How to use ${esc(t.name)}</h2><ol>${steps}</ol>`,
     example,
     `<h2>JSON Formatter: questions and answers</h2>${faq}`,
@@ -79,40 +78,34 @@ function toolPages(): Plugin {
           `<meta name="twitter:title" content="${esc(t.title)}" />`,
           `<meta name="twitter:description" content="${esc(t.description)}" />`,
           `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />`,
-          SITE_URL
-            ? [
-                `<link rel="canonical" href="${url}" />`,
-                `<meta property="og:url" content="${url}" />`,
-                `<meta property="og:image" content="${SITE_URL}/og-image.png" />`,
-                `<meta property="og:image:width" content="1200" />`,
-                `<meta property="og:image:height" content="630" />`,
-                `<meta property="og:image:alt" content="Kradexo JSON Formatter" />`,
-                `<meta name="twitter:image" content="${SITE_URL}/og-image.png" />`,
-                `<script type="application/ld+json">${jsonLd(t, url)}</script>`,
-              ].join('\n    ')
-            : '',
+            `<link rel="canonical" href="${url}" />`,
+            `<meta property="og:url" content="${url}" />`,
+            `<meta property="og:image" content="${SITE_URL}/jf/og-image.png" />`,
+            `<meta property="og:image:width" content="1200" />`,
+            `<meta property="og:image:height" content="630" />`,
+            `<meta property="og:image:alt" content="Kradexo JSON Formatter" />`,
+            `<meta name="twitter:image" content="${SITE_URL}/jf/og-image.png" />`,
+            `<script type="application/ld+json">${jsonLd(t, url)}</script>`,
         ].filter(Boolean).join('\n    ')
         const html = base
           .replace(/<title>[\s\S]*?<\/title>/, '')
           .replace(/<meta name="description"[^>]*>/, '')
           .replace('</head>', `    ${head}\n  </head>`)
           .replace('<div id="root"></div>', `<div id="root">${staticBody(t)}</div>`)
-        const dir = t.slug ? `dist/${t.slug}` : 'dist'
-        mkdirSync(dir, { recursive: true })
-        writeFileSync(`${dir}/index.html`, html)
+        mkdirSync('dist/pages/developer', { recursive: true })
+        writeFileSync(`dist/pages${toolPath(t)}.html`, html)
       }
-      if (SITE_URL) {
-        const urls = TOOLS.map((t) => `  <url><loc>${SITE_URL}${toolPath(t)}</loc></url>`).join('\n')
-        writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`)
-        writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`)
-      }
+      // The old subdomain: each page moves for good to its own new address. Query strings are kept.
+      const moved = TOOLS.filter((t) => t.slug).flatMap((t) => [`/${t.slug} ${SITE_URL}${toolPath(t)} 301`, `/${t.slug}/ ${SITE_URL}${toolPath(t)} 301`])
+      writeFileSync('dist/_redirects', [`/ ${HOME_URL} 301`, ...moved, `/sitemap.xml ${SITE_URL}/sitemap.xml 301`, `/* ${HOME_URL} 301`, ''].join('\n'))
     },
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/jf/' : '/',
   plugins: [react(), toolPages()],
   // Lazy views import these; listing them stops the dev server from reloading the page on first use
   optimizeDeps: { include: ['ajv', 'ajv/dist/2020', 'jsonpath-plus', 'lossless-json'] },
   test: { include: ['src/**/*.test.ts'] },
-})
+}))

@@ -35,7 +35,7 @@ test('a tool page opens its tool, and switching tabs moves the address', async (
   await expect(page.getByRole('tab', { name: 'Convert' })).toHaveAttribute('aria-selected', 'true')
   await expect(page).toHaveTitle(/JSON to CSV/)
   await openTool(page, 'JWT')
-  await expect(page).toHaveURL(/\/jwt-decoder\/$/)
+  await expect(page).toHaveURL(/\/developer\/jwt-decoder$/)
 })
 
 test('the keyword pages open the right tab with their own heading and title', async ({ page }) => {

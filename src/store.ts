@@ -92,7 +92,7 @@ const startTool = toolForPath(location.pathname)
 
 function initialTheme(): Theme {
   try {
-    const saved = localStorage.getItem('jf-theme')
+    const saved = localStorage.getItem('kx-theme')
     if (saved === 'light' || saved === 'dark') return saved
   } catch {
     /* storage unavailable */
@@ -168,7 +168,7 @@ export const useStore = create<State>((set, get) => ({
   setSortKeys: (sortKeys) => set({ sortKeys }),
   setTheme: (theme) => {
     try {
-      localStorage.setItem('jf-theme', theme)
+      localStorage.setItem('kx-theme', theme)
     } catch {
       /* storage unavailable */
     }

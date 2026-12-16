@@ -62,7 +62,7 @@ test('Ctrl Z inside the editor also undoes a button change', async ({ page }) =>
 test('browser Back and Forward move between the tabs you opened', async ({ page }) => {
   await page.getByRole('tab', { name: 'Tree', exact: true }).click()
   await page.getByRole('tab', { name: 'JWT', exact: true }).click()
-  await expect(page).toHaveURL(/\/jwt-decoder\/$/)
+  await expect(page).toHaveURL(/\/developer\/jwt-decoder$/)
   await page.goBack()
   await expect(page.getByRole('tab', { name: 'Tree', exact: true })).toHaveAttribute('aria-selected', 'true')
   await page.goBack()
