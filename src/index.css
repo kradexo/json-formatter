@@ -346,3 +346,8 @@ a.logo-mark { text-decoration: none; }
   .replaced { order: 2; }
 }
 @media (max-width: 600px) { .header { gap: 8px; padding: 10px; } .header .logo { gap: 8px; font-size: 14px; } .back-link { padding: 7px 10px; } }
+
+@media (max-width: 480px) {
+  .header .logo-mark { display: none; }
+  .header { column-gap: 6px; }
+}
