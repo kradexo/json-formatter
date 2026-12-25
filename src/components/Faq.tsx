@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTool } from '../hooks'
-import { CONVERT_EXAMPLE, EXAMPLES, FAQ, HOWTO } from '../lib/toolContent'
+import { CONVERT_EXAMPLE, EXAMPLES, HOWTO } from '../lib/toolContent'
+import { ABOUT, faqFor, relatedFor } from '../lib/toolExtra'
 import { TOOLS, toolPath, type Tool, TIPS } from '../lib/tools'
 
 /** For the converter pages: the real converter run on a small example, so the output shown is always what the tool gives. */
@@ -46,6 +47,16 @@ export function Faq() {
           </ol>
         </>
       )}
+      {ABOUT[tool.slug] && (
+        <>
+          <h2>About {tool.name}</h2>
+          {ABOUT[tool.slug].map((p) => (
+            <p key={p} className="faq-intro">
+              {p}
+            </p>
+          ))}
+        </>
+      )}
       {tool.format && <ConvertExample tool={tool} />}
       {EXAMPLES[tool.slug] && (
         <div className="faq-example">
@@ -67,13 +78,25 @@ export function Faq() {
           ))}
         </ul>
       </section>
-      <h2 id="faq-title">JSON Formatter: questions and answers</h2>
-      {FAQ.map(([q, a]) => (
+      <h2 id="faq-title">{tool.name}: questions and answers</h2>
+      {faqFor(tool.slug).map(([q, a]) => (
         <details key={q}>
           <summary>{q}</summary>
           <p>{a}</p>
         </details>
       ))}
+      {relatedFor(tool.slug).length > 0 && (
+        <>
+          <h2 id="related-tools">Related tools</h2>
+          <nav className="tool-links" aria-labelledby="related-tools">
+            {relatedFor(tool.slug).map((t) => (
+              <a key={t.slug} href={toolPath(t)}>
+                {t.name}
+              </a>
+            ))}
+          </nav>
+        </>
+      )}
       <h2 id="all-tools">All JSON tools</h2>
       <nav className="tool-links" aria-labelledby="all-tools">
         {TOOLS.map((t) => (

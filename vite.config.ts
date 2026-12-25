@@ -2,7 +2,8 @@
 import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
-import { EXAMPLES, FAQ, HOWTO } from './src/lib/toolContent.ts'
+import { EXAMPLES, HOWTO } from './src/lib/toolContent.ts'
+import { ABOUT, faqFor, relatedFor } from './src/lib/toolExtra.ts'
 import { TIPS, TOOLS, toolPath } from './src/lib/tools.ts'
 
 // The app is served from kradexo.com: pages at /developer/<tool>, built files under /jf/.
@@ -44,15 +45,19 @@ function staticBody(t: (typeof TOOLS)[number]): string {
   const steps = (HOWTO[t.slug] ?? []).map((s) => `<li>${esc(s)}</li>`).join('')
   const ex = EXAMPLES[t.slug]
   const example = ex && `<h2>Example</h2><h3>Before</h3><pre>${esc(ex.before)}</pre><h3>After</h3><pre>${esc(ex.after)}</pre>`
-  const faq = FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')
+  const about = (ABOUT[t.slug] ?? []).map((x) => `<p>${esc(x)}</p>`).join('')
+  const faq = faqFor(t.slug).map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')
+  const related = relatedFor(t.slug).map((x) => `<li><a href="${toolPath(x)}">${esc(x.name)}</a></li>`).join('')
   const links = TOOLS.map((x) => `<li><a href="${toolPath(x)}">${esc(x.name)}</a></li>`).join('')
   // The first block fills the screen, so the rest does not flash into view before the app starts
   return [
     `<div style="min-height:100vh"><h1>${esc(t.h1)}</h1><p>${esc(t.intro)}</p></div>`,
     `<section id="tips"><h2>Tips &amp; tricks</h2><ul>${TIPS.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`,
     steps && `<h2>How to use ${esc(t.name)}</h2><ol>${steps}</ol>`,
+    about && `<h2>About ${esc(t.name)}</h2>${about}`,
     example,
-    `<h2>JSON Formatter: questions and answers</h2>${faq}`,
+    `<h2>${esc(t.name)}: questions and answers</h2>${faq}`,
+    related && `<h2>Related tools</h2><ul>${related}</ul>`,
     `<h2>All JSON tools</h2><ul>${links}</ul>`,
   ].filter(Boolean).join('')
 }
